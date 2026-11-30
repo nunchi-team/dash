@@ -3,7 +3,7 @@
     <button class="dc-ub" id="dc-userbtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dc-ava" id="dc-ava"></span><span class="dc-un"><b id="dc-who"></b><small id="dc-role"></small></span><span class="dc-chev">▾</span></button>
     <div class="dc-menu" id="dc-menu" hidden><button class="dc-menuitem dc-sw" id="dc-switch" type="button">Войти под другим PIN</button><button class="dc-menuitem" id="dc-exit" type="button">Выйти из аккаунта</button></div>
   </div>
-  <div id="dc-adminbar" hidden><button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div>
+  <div class="dc-acts"><button class="dc-btn" id="dc-bill-btn" type="button">Долги</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
 </div>
 <section class="card" id="msales" hidden>
   <h2 id="ms-h">Продажи за месяц</h2>
@@ -24,6 +24,15 @@
   </div>
 
   <div id="dc-app" hidden>
+    <div id="dc-bill" hidden>
+      <button class="dc-link" id="dc-bill-close" type="button">← Назад к клиентам</button>
+      <h3>Долги клиентов</h3>
+      <div class="dc-muted" id="bl-meta"></div>
+      <div class="bl-tot" id="bl-tot"></div>
+      <div class="dc-row bl-ctl"><input id="bl-q" type="search" placeholder="Найти клиента…" autocomplete="off"><select id="bl-sort" aria-label="Сортировка"><option value="total">Сначала большой долг</option><option value="days">Сначала долгая просрочка</option><option value="name">По названию</option></select></div>
+      <div id="bl-list"></div>
+      <div class="dc-err" id="bl-err" hidden></div>
+    </div>
     <div id="dc-admin" hidden>
       <button class="dc-link" id="dc-admin-close" type="button">← Назад к клиентам</button>
       <h4>Менеджеры, PIN и пароль сайта</h4>
@@ -86,6 +95,16 @@
 </section>
 <style>
 #msales[hidden]{display:none}
+#dc-bill .bl-tot{margin:10px 0;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;font-size:14px;line-height:1.5}
+#dc-bill .bl-tot b{font-variant-numeric:tabular-nums}
+#dc-bill .bl-ctl{margin:8px 0 4px;flex-direction:column}#dc-bill .bl-ctl select{width:100%}
+#dc-bill .bl-r{border-top:1px solid var(--color-border-line);padding:11px 0;display:flex;flex-direction:column;gap:3px}
+#dc-bill .bl-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#dc-bill .bl-nm{font-weight:500;min-width:0;overflow-wrap:anywhere}
+#dc-bill .bl-sum{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#B4351F}
+#dc-bill .bl-s{font-size:13px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+#dc-bill .bl-f{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:3px;font-size:13px}
+#dc-bill .bl-x{opacity:.55}
 #msales .ms-row{border-top:1px solid var(--color-border-line);padding:10px 0;display:flex;flex-direction:column;gap:3px}
 #msales .ms-row:first-child{border-top:0}
 #msales .ms-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -114,6 +133,7 @@
 #docs .dc-link{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer}
 #dc-bar[hidden]{display:none}
 #dc-bar.dc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:12px;font-size:14px;padding:0 4px}
+#dc-bar .dc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
 #dc-bar .dc-user{position:relative;min-width:0}
 #dc-bar .dc-ub{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:inherit;color:var(--color-fg);cursor:pointer;text-align:left;max-width:100%}
 #dc-bar .dc-ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--color-border-line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;background:var(--color-bg)}
@@ -166,7 +186,7 @@
   function setErr(id, msg) { var e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
   function file(s) { return String(s).replace(/[^\wА-Яа-яЁё.-]+/g, '_').slice(0, 60); }
 
-  var MEMO = {}, MEMO_OK = { monthsales: 120, stamp: 600, docs: 120, unpaid: 90, print: 300, clients: 120 };
+  var MEMO = {}, MEMO_OK = { billing: 60, monthsales: 120, stamp: 600, docs: 120, unpaid: 90, print: 300, clients: 120 };
   function call(action, params, post) {
     var ttl = !post && MEMO_OK[action], mk = ttl ? action + '|' + JSON.stringify(params || {}) + '|' + S.token : '';
     if (ttl && MEMO[mk] && Date.now() - MEMO[mk].t < ttl * 1000) return Promise.resolve(MEMO[mk].v);
@@ -204,7 +224,7 @@
     MEMO = {}; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
     if (!keepMsg) { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }  // «Выйти» — выход отовсюду, нужен пароль сайта заново
     applyView();
-    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); show('dc-login', true);
+    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Долги'; BL.rows = []; show('dc-login', true);
     if (keepMsg === 'switch') { setErr('dc-login-err', ''); try { $('dc-pin').focus(); } catch (e) {} } else setErr('dc-login-err', 'Сессия закончилась. Введите PIN ещё раз.');
   }
   function enter() {
@@ -229,6 +249,49 @@
       S.clients = r.clients || []; S.orgs = r.orgs || []; S.all = !!r.all; if (r.admin != null) { S.admin = !!r.admin; show('dc-adminbar', S.admin); } S.maxMonths = r.max_months || null; prep(); renderList();
     }).catch(function (e) { if (S.clients.length) return; $('dc-list').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>'; });
   }
+
+  // ---------- долги (копия билинга: бот и его панель) ----------
+  var BL = { rows: [], loaded: false };
+  function blClose() { show('dc-bill', false); show('dc-pick', true); show('msales', true); $('dc-bill-btn').textContent = 'Долги'; }
+  function blOpen() {
+    show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', true);
+    $('dc-admin-btn').textContent = 'Администрирование'; $('dc-bill-btn').textContent = '← Назад'; loadBill();
+  }
+  $('dc-bill-btn').onclick = function () { if (!$('dc-bill').hidden) blClose(); else blOpen(); };
+  $('dc-bill-close').onclick = blClose;
+  function loadBill() {
+    setErr('bl-err', ''); $('bl-list').innerHTML = '<div class="dc-muted">Загружаю…</div>';
+    call('billing').then(function (r) {
+      BL.rows = r.debtors || []; BL.loaded = true;
+      var meta = r.empty ? 'Данных из билинга пока нет.' : 'Данные билинга' + (r.uploaded ? ' на ' + r.uploaded : '') + (r.pushed_at ? ', обновлено ' + dmy(r.pushed_at.slice(0, 10)) + ' ' + r.pushed_at.slice(11, 16) : '') + '.';
+      $('bl-meta').textContent = meta; blRender();
+    }).catch(function (e) { $('bl-list').innerHTML = ''; setErr('bl-err', e.message); });
+  }
+  function blCopy(btn, id) {
+    var url = 'https://t.me/nunchisales_bot?start=' + id, done = function () { var t = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = t; }, 2000); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { blFallback(url); done(); });
+    else { blFallback(url); done(); }
+  }
+  function blFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); }
+  function blRender() {
+    var q = $('bl-q').value.trim().toLowerCase().replace(/ё/g, 'е'), so = $('bl-sort').value;
+    var rows = BL.rows.filter(function (d) { return !q || (d.company + ' ' + d.manager).toLowerCase().replace(/ё/g, 'е').indexOf(q) >= 0; });
+    rows.sort(function (a, b) { return so === 'name' ? a.company.localeCompare(b.company, 'ru') : so === 'days' ? (b.days - a.days) || (b.total - a.total) : b.total - a.total; });
+    var o = 0, i = 0, t = 0; rows.forEach(function (d) { o += d.ooo; i += d.ip; t += d.total; });
+    $('bl-tot').innerHTML = '<b>Итого:</b> ' + rows.length + ' ' + plural(rows.length, 'должник', 'должника', 'должников') + ' · ООО <b>' + rub(o) + '</b> · ИП <b>' + rub(i) + '</b> · всего <b>' + rub(t) + '</b>';
+    var dot = { none: '⚪', linked: '🟢', blocked: '🔴' }, h = '';
+    rows.forEach(function (d) {
+      var last = d.last ? dmy(d.last) : '—';
+      h += '<div class="bl-r' + (d.active ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm">' + esc(d.company) + '</span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
+        '<div class="bl-s">ООО ' + rub(d.ooo) + ' · ИП ' + rub(d.ip) + ' · просрочка ' + d.days + ' дн.</div>' +
+        '<div class="bl-s">' + (d.manager ? esc(shortName(d.manager)) + ' · ' : '') + 'посл. рассылка ' + last + '</div>' +
+        '<div class="bl-f"><span title="' + (d.status === 'linked' ? 'Клиент привязан к боту' : d.status === 'blocked' ? 'Клиент заблокировал бота' : 'Клиент не привязан') + '">' + dot[d.status] + ' ' + (d.status === 'linked' ? 'привязан' : d.status === 'blocked' ? 'заблокировал бота' : 'не привязан') + '</span>' +
+        (d.status === 'none' ? '<button class="dc-btn dc-main bl-link" type="button" data-id="' + d.id + '">🔗 Привязать</button>' : '<span>✅</span>') + '</div></div>';
+    });
+    $('bl-list').innerHTML = h || '<div class="dc-muted">' + (BL.rows.length ? 'Никого не нашлось.' : 'Должников нет.') + '</div>';
+  }
+  $('bl-q').oninput = blRender; $('bl-sort').onchange = blRender;
+  $('bl-list').onclick = function (e) { var b = e.target.closest ? e.target.closest('.bl-link') : null; if (b) blCopy(b, b.getAttribute('data-id')); };
 
   // ---------- продажи за месяц по менеджерам ----------
   var MS_MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -838,8 +901,8 @@
       renderUnas(r.users);
     }).catch(function (e) { $('dc-ulist').innerHTML = ''; aErr(e.message); });
   }
-  $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
-  $('dc-admin-close').onclick = function () { show('dc-admin', false); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
+  $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } if (!$('dc-bill').hidden) { show('dc-bill', false); $('dc-bill-btn').textContent = 'Долги'; } show('msales', false); show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
+  $('dc-admin-close').onclick = function () { show('dc-admin', false); show('msales', true); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
   $('dc-emp').onchange = function () { if (this.value) $('dc-newname').value = flipName(this.value); };
   $('dc-add').onclick = function () {
     aErr(''); var nm = $('dc-newname').value.trim(), emp = $('dc-emp').value;
