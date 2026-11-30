@@ -5,6 +5,11 @@
   </div>
   <div id="dc-adminbar" hidden><button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div>
 </div>
+<section class="card" id="msales" hidden>
+  <h2 id="ms-h">Продажи за месяц</h2>
+  <div id="ms-body" class="ms-body"><div class="dc-muted">Загружаю…</div></div>
+  <p class="note" id="ms-note"></p>
+</section>
 <section class="card" id="docs">
   <h2>Документы для клиента</h2>
   <p class="dc-muted">Акт сверки, неоплаченные УПД и счета — PDF, который можно сразу переслать клиенту.</p>
@@ -80,6 +85,20 @@
   </div>
 </section>
 <style>
+#msales[hidden]{display:none}
+#msales .ms-row{border-top:1px solid var(--color-border-line);padding:10px 0;display:flex;flex-direction:column;gap:3px}
+#msales .ms-row:first-child{border-top:0}
+#msales .ms-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#msales .ms-nm{font-weight:500}
+#msales .ms-sum{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#msales .ms-sub{font-size:13px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+#msales .ms-bar{height:6px;border-radius:3px;background:var(--color-border-line);overflow:hidden;margin-top:4px}
+#msales .ms-bar i{display:block;height:100%;background:var(--color-fg);border-radius:3px}
+#msales .ms-d{font-size:12.5px;white-space:nowrap}
+#msales .ms-up{color:var(--color-good,#2a8a4a)}#msales .ms-dn{color:var(--color-bad,#c0392b)}
+#msales .ms-tot{padding-bottom:12px}
+</style>
+<style>
 #dash-root .mb #docs h3{margin:6px 0 0;font-size:17px}
 #dash-root .mb #docs h4{margin:18px 0 4px;font-size:15px;padding-top:12px;border-top:1px solid var(--color-border-line)}
 #docs h4[data-c]::after{content:' ▴';color:var(--color-fg-muted)}#docs h4[data-c="1"]::after{content:' ▾'}
@@ -147,7 +166,7 @@
   function setErr(id, msg) { var e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
   function file(s) { return String(s).replace(/[^\wА-Яа-яЁё.-]+/g, '_').slice(0, 60); }
 
-  var MEMO = {}, MEMO_OK = { stamp: 600, docs: 120, unpaid: 90, print: 300, clients: 120 };
+  var MEMO = {}, MEMO_OK = { monthsales: 120, stamp: 600, docs: 120, unpaid: 90, print: 300, clients: 120 };
   function call(action, params, post) {
     var ttl = !post && MEMO_OK[action], mk = ttl ? action + '|' + JSON.stringify(params || {}) + '|' + S.token : '';
     if (ttl && MEMO[mk] && Date.now() - MEMO[mk].t < ttl * 1000) return Promise.resolve(MEMO[mk].v);
@@ -185,7 +204,7 @@
     MEMO = {}; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
     if (!keepMsg) { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }  // «Выйти» — выход отовсюду, нужен пароль сайта заново
     applyView();
-    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('dc-login', true);
+    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); show('dc-login', true);
     if (keepMsg === 'switch') { setErr('dc-login-err', ''); try { $('dc-pin').focus(); } catch (e) {} } else setErr('dc-login-err', 'Сессия закончилась. Введите PIN ещё раз.');
   }
   function enter() {
@@ -198,7 +217,7 @@
     }).catch(function (e) { setErr('dc-login-err', e.message); }).then(function () { $('dc-enter').disabled = false; });
   }
   function start() {
-    show('dc-login', false); show('dc-app', true); show('dc-bar', true); applyView();
+    show('dc-login', false); show('dc-app', true); show('dc-bar', true); applyView(); loadSales();
     $('dc-who').textContent = S.name; $('dc-role').textContent = S.admin ? 'администратор' : 'менеджер'; $('dc-ava').textContent = String(S.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); show('dc-menu', false); show('dc-client', false); show('dc-pick', true); show('dc-admin', false); show('dc-adminbar', S.admin);
     S.stamps = null; call('stamp').then(function (r) { S.stamps = r.stamps || {}; }).catch(function () { S.stamps = {}; });
     var cached = null; try { cached = JSON.parse(sessionStorage.getItem('nunchi_cl') || 'null'); } catch (e) {}
@@ -209,6 +228,43 @@
       try { sessionStorage.setItem('nunchi_cl', JSON.stringify({ t: S.token, c: r.clients || [], o: r.orgs || [] })); } catch (e) {}
       S.clients = r.clients || []; S.orgs = r.orgs || []; S.all = !!r.all; if (r.admin != null) { S.admin = !!r.admin; show('dc-adminbar', S.admin); } S.maxMonths = r.max_months || null; prep(); renderList();
     }).catch(function (e) { if (S.clients.length) return; $('dc-list').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>'; });
+  }
+
+  // ---------- продажи за месяц по менеджерам ----------
+  var MS_MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  function monthName(ym) { return MS_MON[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4); }
+  function rub(n) { return money(Math.round(Number(n) || 0)).replace(/,00$/, '') + '\u00a0₽'; }
+  function plural(n, a, b, c) { n = Math.abs(n) % 100; var k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; }
+  function shortName(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' '); }
+  function loadSales() {
+    var tok = S.token; show('msales', true); $('ms-body').innerHTML = '<div class="dc-muted">Загружаю…</div>'; $('ms-note').textContent = '';
+    call('monthsales').then(function (r) {
+      if (tok !== S.token) return;
+      var h = '', mx = 0, ms = r.managers || [];
+      ms.forEach(function (m) { if (m.sum > mx) mx = m.sum; });
+      $('ms-h').textContent = 'Продажи за ' + monthName(r.month) + (S.admin ? ' по менеджерам' : ' — мои');
+      function delta(cur, prev) {
+        if (!(prev > 0)) return '';
+        var p = Math.round((cur - prev) / prev * 100);
+        return ' <span class="ms-d ' + (p >= 0 ? 'ms-up' : 'ms-dn') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span>';
+      }
+      function sub(m) {
+        return m.orders + ' ' + plural(m.orders, 'заказ', 'заказа', 'заказов') + ' · ' + m.points + ' ' + plural(m.points, 'точка', 'точки', 'точек') +
+          ' · за ' + monthName(r.prev_month).split(' ')[0] + ' всего ' + rub(m.prev_sum);
+      }
+      if (S.admin && r.total) {
+        h += '<div class="ms-row ms-tot"><div class="ms-hd"><span class="ms-nm">Всего по компании</span><span class="ms-sum">' + rub(r.total.sum) + '</span></div>' +
+          '<div class="ms-sub">' + r.total.orders + ' ' + plural(r.total.orders, 'заказ', 'заказа', 'заказов') + ' · прошлый месяц за те же дни: ' + rub(r.total.same_sum) + delta(r.total.sum, r.total.same_sum) + '</div></div>';
+      }
+      if (!ms.length) h += '<div class="dc-muted">' + (S.admin ? 'За этот месяц продаж пока нет.' : 'У вас в этом месяце продаж пока нет.') + '</div>';
+      ms.forEach(function (m) {
+        h += '<div class="ms-row"><div class="ms-hd"><span class="ms-nm">' + esc(shortName(m.name)) + '</span><span class="ms-sum">' + rub(m.sum) + '</span></div>' +
+          '<div class="ms-sub">' + esc(sub(m)) + delta(m.sum, m.same_sum) + '</div>' +
+          (S.admin && mx > 0 ? '<div class="ms-bar"><i style="width:' + Math.max(2, Math.round(m.sum / mx * 100)) + '%"></i></div>' : '') + '</div>';
+      });
+      $('ms-body').innerHTML = h;
+      $('ms-note').textContent = 'Сумма УПД (накладных) с 1 по ' + Number(r.today.slice(8, 10)) + ' ' + ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][Number(r.today.slice(5, 7)) - 1] + '. Без корректировок и возвратов. Процент — сравнение с тем же периодом прошлого месяца. Данные обновляются каждые 10 минут.';
+    }).catch(function (e) { if (tok === S.token) $('ms-body').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>'; });
   }
 
   // ---------- список клиентов ----------
