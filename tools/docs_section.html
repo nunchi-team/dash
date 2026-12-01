@@ -342,7 +342,7 @@
   function rub(n) { return money(Math.round(Number(n) || 0)).replace(/,00$/, '') + '\u00a0₽'; }
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; }
   function shortName(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' '); }
-  function msShow(on) { show('msales', !!on && S.admin); }
+  function msShow(on) { show('msales', false); }   // общий блок убран: суммы видны только в карточках менеджеров
   // ---- плашки продаж в карточках менеджеров (над списком «Кому звонить») ----
   var SALES = null, MSOBS = null;
   function nkey(n) { var w = String(n || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).slice(0, 2); w.sort(); return w.join(' '); }
