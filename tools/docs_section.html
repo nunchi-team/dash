@@ -95,6 +95,11 @@
 </section>
 <style>
 #msales[hidden]{display:none}
+.ms-card{margin:6px 10px 2px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.055);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.ms-card small{font-size:12px;color:var(--color-fg-muted)}
+.ms-card .ms-cl{color:var(--color-fg-muted)}
+.ms-card .ms-cr{text-align:right;white-space:nowrap}
+.ms-card .ms-cr b{font-size:18px;color:var(--color-fg)}
 #dc-bill .bl-tot{margin:10px 0;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;font-size:14px;line-height:1.5}
 #dc-bill .bl-tot b{font-variant-numeric:tabular-nums}
 #dc-bill .bl-ctl{margin:8px 0 4px}#dc-bill .bl-ctl select{width:100%}
@@ -238,7 +243,7 @@
     MEMO = {}; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
     if (!keepMsg) { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }  // «Выйти» — выход отовсюду, нужен пароль сайта заново
     applyView();
-    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Долги'; BL.rows = []; show('dc-login', true);
+    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); SALES = null; paintCards(); blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Долги'; BL.rows = []; show('dc-login', true);
     if (keepMsg === 'switch') { setErr('dc-login-err', ''); try { $('dc-pin').focus(); } catch (e) {} } else setErr('dc-login-err', 'Сессия закончилась. Введите PIN ещё раз.');
   }
   function enter() {
@@ -267,7 +272,7 @@
   // ---------- долги (копия билинга: бот и его панель) ----------
   var BL = { rows: [], loaded: false };
   function blWide(on) { var d = $('docs'); if (d && d.classList) d.classList.toggle('bl-open', !!on); }
-  function blClose() { blWide(false); show('dc-bill', false); show('dc-pick', true); show('msales', true); $('dc-bill-btn').textContent = 'Долги'; }
+  function blClose() { blWide(false); show('dc-bill', false); show('dc-pick', true); msShow(true); $('dc-bill-btn').textContent = 'Долги'; }
   function blOpen() {
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', true);
     $('dc-admin-btn').textContent = 'Администрирование'; $('dc-bill-btn').textContent = '← Назад'; blWide(true); loadBill();
@@ -337,10 +342,43 @@
   function rub(n) { return money(Math.round(Number(n) || 0)).replace(/,00$/, '') + '\u00a0₽'; }
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; }
   function shortName(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' '); }
+  function msShow(on) { show('msales', !!on && S.admin); }
+  // ---- плашки продаж в карточках менеджеров (над списком «Кому звонить») ----
+  var SALES = null, MSOBS = null;
+  function nkey(n) { var w = String(n || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).slice(0, 2); w.sort(); return w.join(' '); }
+  var BOSS_KEYS = { 'артем аверин': 1, 'сергей хаушабо': 1 };
+  function cardSales(card) {
+    var nm = card.getAttribute('data-m') || '', k = nkey(nm), mine = SALES.managers || [], acc = null;
+    function add(m) { acc = acc || { orders: 0, points: 0, sum: 0, prev_sum: 0 }; acc.orders += m.orders; acc.points += m.points; acc.sum += m.sum; acc.prev_sum += m.prev_sum; }
+    if (/боссы/i.test(nm)) { mine.forEach(function (m) { if (BOSS_KEYS[nkey(m.name)]) add(m); }); return acc || { orders: 0, points: 0, sum: 0, prev_sum: 0 }; }
+    if (/без менеджера|не указан/i.test(nm)) { mine.forEach(function (m) { if (/без менеджера/i.test(m.name)) add(m); }); return acc; }
+    mine.forEach(function (m) { if (nkey(m.name) === k) add(m); });
+    if (!acc && nm.split(/\s+/).length === 1) mine.forEach(function (m) { if (nkey(m.name).split(' ').indexOf(nm.toLowerCase().replace(/ё/g, 'е')) >= 0) add(m); });
+    if (!acc && !S.admin && k === nkey(S.name)) return { orders: 0, points: 0, sum: 0, prev_sum: 0 };
+    return acc;
+  }
+  function paintCards() {
+    var cards = document.querySelectorAll('.mgr .mg[data-m]');
+    if (MSOBS) MSOBS.disconnect();
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], old = c.querySelector('.ms-card'); if (old) old.parentNode.removeChild(old);
+      if (!SALES) continue;
+      var nm = c.getAttribute('data-m') || '';
+      if (!S.admin && !(/боссы/i.test(nm) ? false : nkey(nm) === nkey(S.name))) continue;
+      var a = cardSales(c), gh = c.querySelector('.gh'); if (!a || !gh) continue;
+      var d = document.createElement('div'); d.className = 'ms-card';
+      d.innerHTML = '<span class="ms-cl">Продажи за ' + monthName(SALES.month).split(' ')[0] + '<br><small>' + a.orders + ' ' + plural(a.orders, 'заказ', 'заказа', 'заказов') + ' · ' + a.points + ' ' + plural(a.points, 'точка', 'точки', 'точек') + '</small></span>' +
+        '<span class="ms-cr"><b>' + rub(a.sum) + '</b><br><small>за ' + monthName(SALES.prev_month).split(' ')[0] + ' ' + rub(a.prev_sum) + '</small></span>';
+      gh.parentNode.insertBefore(d, gh.nextSibling);
+    }
+    var root = document.querySelector('.mgr');
+    if (root && window.MutationObserver) { if (!MSOBS) MSOBS = new MutationObserver(function () { clearTimeout(paintCards._t); paintCards._t = setTimeout(paintCards, 50); }); MSOBS.observe(root, { childList: true, subtree: true }); }
+  }
   function loadSales() {
-    var tok = S.token; show('msales', true); $('ms-body').innerHTML = '<div class="dc-muted">Загружаю…</div>'; $('ms-note').textContent = '';
+    var tok = S.token; msShow(true); SALES = null; paintCards(); $('ms-body').innerHTML = '<div class="dc-muted">Загружаю…</div>'; $('ms-note').textContent = '';
     call('monthsales').then(function (r) {
       if (tok !== S.token) return;
+      SALES = r; paintCards();
       var h = '', mx = 0, ms = r.managers || [];
       ms.forEach(function (m) { if (m.sum > mx) mx = m.sum; });
       $('ms-h').textContent = 'Продажи за ' + monthName(r.month) + (S.admin ? ' по менеджерам' : ' — мои');
@@ -940,7 +978,7 @@
     }).catch(function (e) { $('dc-ulist').innerHTML = ''; aErr(e.message); });
   }
   $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } if (!$('dc-bill').hidden) { blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Долги'; } show('msales', false); show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
-  $('dc-admin-close').onclick = function () { show('dc-admin', false); show('msales', true); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
+  $('dc-admin-close').onclick = function () { show('dc-admin', false); msShow(true); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
   $('dc-emp').onchange = function () { if (this.value) $('dc-newname').value = flipName(this.value); };
   $('dc-add').onclick = function () {
     aErr(''); var nm = $('dc-newname').value.trim(), emp = $('dc-emp').value;
