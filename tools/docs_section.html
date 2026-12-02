@@ -1,7 +1,7 @@
     <div class="dc-top" id="dc-bar" hidden>
   <div class="dc-user">
     <button class="dc-ub" id="dc-userbtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dc-ava" id="dc-ava"></span><span class="dc-un"><b id="dc-who"></b><small id="dc-role"></small></span><span class="dc-chev">▾</span></button>
-    <div class="dc-menu" id="dc-menu" hidden><button class="dc-menuitem dc-sw" id="dc-switch" type="button">Войти под другим PIN</button><button class="dc-menuitem" id="dc-exit" type="button">Выйти из аккаунта</button></div>
+    <div class="dc-menu" id="dc-menu" hidden><button class="dc-menuitem dc-sw" id="dc-switch" type="button">Войти под другим PIN</button><button class="dc-menuitem" id="dc-exit" type="button">Выйти из аккаунта</button><button class="dc-menuitem" id="dc-forget" type="button">Забыть пароль на этом устройстве</button></div>
   </div>
   <div class="dc-acts"><button class="dc-btn" id="dc-bill-btn" type="button">Billing</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
 </div>
@@ -270,7 +270,9 @@
   window.addEventListener('load', applyView);
   function logout(keepMsg) {
     MEMO = {}; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
-    if (!keepMsg) { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }  // «Выйти» — выход отовсюду, нужен пароль сайта заново
+    // «Выйти из аккаунта» сбрасывает только PIN (пароль сайта остаётся в браузере); «Забыть пароль на этом устройстве» — и пароль сайта тоже (для чужого компьютера)
+    if (keepMsg === 'forget') { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }
+    if (!keepMsg) { applyView(); location.reload(); return; }
     applyView();
     $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); SALES = null; paintCards(); blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; BL.rows = []; show('dc-login', true);
     if (keepMsg === 'switch') { setErr('dc-login-err', ''); try { $('dc-pin').focus(); } catch (e) {} } else setErr('dc-login-err', 'Сессия закончилась. Введите PIN ещё раз.');
@@ -1174,6 +1176,7 @@
   $('dc-enter').onclick = enter;
   $('dc-pin').onkeydown = function (e) { if (e.key === 'Enter') enter(); };
   $('dc-exit').onclick = function () { logout(false); };
+  $('dc-forget').onclick = function () { if (confirm('Забыть пароль сайта на этом устройстве? При следующем входе его нужно будет ввести заново.')) logout('forget'); };
   $('dc-switch').onclick = function () { show('dc-menu', false); logout('switch'); window.scrollTo({ top: $('docs').offsetTop - 20 }); };
   $('dc-userbtn').onclick = function (e) { e.stopPropagation(); var m = $('dc-menu'); m.hidden = !m.hidden; $('dc-userbtn').setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', function (e) { var m = $('dc-menu'); if (m && !m.hidden && !e.target.closest('#dc-menu')) m.hidden = true; });
