@@ -28,7 +28,20 @@
       <button class="dc-link" id="dc-bill-close" type="button">← Назад к клиентам</button>
       <h3>Billing — долги клиентов</h3>
       <div class="dc-muted" id="bl-meta"></div>
+      <div id="bl-adm" hidden>
+        <div class="bl-adm" id="bl-tools">
+          <button class="dc-btn" data-p="upload" type="button">📥 Загрузить Excel</button>
+          <button class="dc-btn" data-p="template" type="button">⚙️ Шаблон</button>
+          <button class="dc-btn" data-p="broadcast" type="button">📢 Сообщение всем</button>
+          <button class="dc-btn" data-p="managers" type="button">👥 Менеджеры</button>
+          <button class="dc-btn" data-p="clients" type="button">📋 Все клиенты</button>
+          <button class="dc-btn" data-p="log" type="button">📜 История</button>
+          <button class="dc-btn" data-p="bot" type="button">🤖 Бот</button>
+        </div>
+        <div class="bl-pn" id="bl-panel" hidden></div>
+      </div>
       <div class="bl-tot" id="bl-tot"></div>
+      <div class="bl-send" id="bl-sendrow" hidden><button class="dc-btn dc-main" id="bl-send" type="button"></button><span class="dc-muted" id="bl-sendmsg"></span></div>
       <div class="dc-row bl-ctl"><input id="bl-q" type="search" placeholder="Поиск по компании или менеджеру…" autocomplete="off"><select id="bl-sort" aria-label="Сортировка"><option value="total">Сначала большой долг</option><option value="days">Сначала долгая просрочка</option><option value="name">По названию</option></select></div>
       <div id="bl-list"></div>
       <div class="dc-err" id="bl-err" hidden></div>
@@ -118,6 +131,16 @@
 #dc-bill .bl-t td.nw{white-space:nowrap}
 #dc-bill .bl-u{font-size:11.5px;font-weight:400;color:var(--color-fg-muted);user-select:all;word-break:break-all;margin-top:2px}
 #dc-bill .bl-red{color:#B4351F}
+#dc-bill .bl-adm{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}#dc-bill .bl-adm .dc-btn{margin:0}
+#dc-bill .bl-pn{border:1px solid var(--color-border-line);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
+#dc-bill .bl-pn h4{margin:0 0 6px}#dc-bill .bl-pn textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);min-height:120px;margin:6px 0}
+#dc-bill .bl-pn .bl-vars code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-size:12px}
+#dc-bill .bl-pn .bl-ok{color:#2E7D32;font-size:14px;margin-top:6px}#dc-bill .bl-pn .bl-bad{color:#B4351F;font-size:14px;margin-top:6px}
+#dc-bill .bl-mg{border-top:1px solid var(--color-border-line);padding:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+#dc-bill .bl-mg label{font-size:12px;color:var(--color-fg-muted);display:block;margin-bottom:2px}#dc-bill .bl-mg .bl-mb{display:flex;gap:6px;flex-wrap:wrap}
+#dc-bill .bl-mg .dc-btn{margin:0}#dc-bill .bl-ck{width:20px;height:20px;min-height:0;padding:0;margin:0}
+#dc-bill .bl-send{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}#dc-bill .bl-send .dc-btn{margin:0}
+#dc-bill .bl-cr{display:flex;gap:10px;align-items:center}#dc-bill .bl-rm{color:#B4351F}
 #dc-bill .bl-w{overflow-x:auto;margin-top:6px}
 #dc-bill table.bl-t{width:100%;border-collapse:collapse;font-size:13.5px}
 #dc-bill .bl-t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:9px 7px;border-bottom:2px solid var(--color-fg);white-space:nowrap;cursor:pointer;user-select:none}
@@ -221,7 +244,8 @@
     var all = Object.assign({ action: action }, params || {});
     if (S.token && action !== 'login') all.t = S.token;
     for (var k in all) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(all[k]));
-    var p = post ? fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q.join('&') })
+    var p = post && typeof post === 'object' ? fetch(API + '?' + q.join('&'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(post) })
+          : post ? fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q.join('&') })
                  : fetch(API + '?' + q.join('&'));
     return p.then(function (r) { return r.json().catch(function () { return { error: 'Сервер ответил непонятно' }; }).then(function (j) { j._status = r.status; return j; }); })
       .then(function (j) {
@@ -286,14 +310,19 @@
   $('dc-bill-close').onclick = blClose;
   function loadBill() {
     setErr('bl-err', ''); $('bl-list').innerHTML = '<div class="dc-muted">Загружаю…</div>';
-    call('billing').then(function (r) {
-      BL.rows = r.debtors || []; BL.loaded = true;
-      var meta = r.empty ? 'Данных из билинга пока нет.' : 'Данные билинга' + (r.uploaded ? ' на ' + r.uploaded : '') + (r.pushed_at ? ', обновлено ' + dmy(r.pushed_at.slice(0, 10)) + ' ' + r.pushed_at.slice(11, 16) : '') + '.';
-      $('bl-meta').textContent = meta; blRender();
+    return call('billing').then(function (r) {
+      BL.rows = r.debtors || []; BL.loaded = true; BL.native = !!r.can_manage; BL.admin = !!r.admin; BL.linkBase = r.link_base || 'https://t.me/nunchisales_bot?start=';
+      BL.managers = r.managers || []; BL.template = r.template || ''; BL.bot = r.bot || {};
+      var meta = r.empty ? 'Данных из билинга пока нет.' : 'Данные билинга' + (r.uploaded ? ' на ' + r.uploaded : '') + (!r.native && r.pushed_at ? ', обновлено ' + dmy(r.pushed_at.slice(0, 10)) + ' ' + r.pushed_at.slice(11, 16) : '') + '.';
+      $('bl-meta').textContent = meta;
+      show('bl-adm', BL.admin && BL.native); show('bl-sendrow', BL.admin && BL.native);
+      if (BL.admin && !BL.native) $('bl-meta').textContent += ' Управление с сайта включится после переноса биллинга на хостинг.';
+      if (BL.admin && BL.native && BL.panel) blPanel(BL.panel, true);
+      blRender();
     }).catch(function (e) { $('bl-list').innerHTML = ''; setErr('bl-err', e.message); });
   }
   function blCopy(btn, id) {
-    var url = 'https://t.me/nunchisales_bot?start=' + id, done = function () { var t = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = t; }, 2000); };
+    var url = blUrl(id), done = function () { var t = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = t; }, 2000); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { blFallback(url); done(); });
     else { blFallback(url); done(); }
   }
@@ -302,7 +331,7 @@
   var BLMQ = window.matchMedia ? window.matchMedia('(min-width:800px)') : { matches: false };
   if (BLMQ.addEventListener) BLMQ.addEventListener('change', function () { if (!$('dc-bill').hidden) blRender(); });
   function blVal(d, k) { return k === 'name' ? d.company : k === 'manager' ? d.manager : k === 'status' ? { linked: 2, blocked: 1, none: 0 }[d.status] : k === 'last' ? d.last : d[k]; }
-  function blUrl(id) { return 'https://t.me/nunchisales_bot?start=' + id; }
+  function blUrl(id) { return (BL.linkBase || 'https://t.me/nunchisales_bot?start=') + id; }
   function blRender() {
     var wide = BLMQ.matches, q = $('bl-q').value.trim().toLowerCase().replace(/ё/g, 'е');
     $('bl-sort').hidden = wide;
@@ -316,11 +345,12 @@
     var dot = { none: '⚪', linked: '🟢', blocked: '🔴' }, ttl = { linked: 'привязан', blocked: 'заблокировал бота', none: 'не привязан' }, h = '';
     if (wide) {
       var cols = [['name', 'Контрагент', ''], ['ooo', 'Долг ООО', 'n'], ['ip', 'Долг ИП', 'n'], ['total', 'Итого', 'n'], ['days', 'Дни', 'n'], ['last', 'Посл. рассылка', ''], ['status', 'Статус', ''], ['manager', 'Менеджер', '']];
-      h = '<div class="bl-w"><table class="bl-t"><thead><tr>' + cols.map(function (c) {
+      var ed = BL.admin && BL.native;
+      h = '<div class="bl-w"><table class="bl-t"><thead><tr>' + (ed ? '<th><input type="checkbox" class="bl-ck bl-all" title="Отметить всех"' + (rows.length && rows.every(function (d) { return d.active; }) ? ' checked' : '') + '></th>' : '') + cols.map(function (c) {
         return '<th class="' + c[2] + '" data-k="' + c[0] + '">' + c[1] + (BLS.k === c[0] ? (BLS.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>';
       }).join('') + '<th></th></tr></thead><tbody>';
       rows.forEach(function (d) {
-        h += '<tr class="' + (d.active ? '' : 'bl-x') + '"><td class="bl-nm">' + esc(d.company) + (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
+        h += '<tr class="' + (d.active ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
           '<td class="n">' + d.days + '</td><td>' + (d.last ? dmy(d.last) : '—') + '</td><td title="' + ttl[d.status] + '">' + dot[d.status] + '</td><td class="nw">' + esc(shortName(d.manager)) + '</td>' +
           '<td>' + (d.status !== 'linked' ? '<button class="dc-btn bl-link" type="button" data-id="' + d.id + '" title="Скопировать ссылку для клиента">🔗 Ссылка</button>' : '') + '</td></tr>';
       });
@@ -328,7 +358,7 @@
     } else {
       rows.forEach(function (d) {
         var last = d.last ? dmy(d.last) : '—';
-        h += '<div class="bl-r' + (d.active ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm">' + esc(d.company) + '</span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
+        h += '<div class="bl-r' + (d.active ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm bl-cr">' + (BL.admin && BL.native ? '<input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '>' : '') + '<span>' + esc(d.company) + '</span></span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
           '<div class="bl-s">ООО ' + rub(d.ooo) + ' · ИП ' + rub(d.ip) + ' · просрочка ' + d.days + ' дн.</div>' +
           '<div class="bl-s">' + (d.manager ? esc(shortName(d.manager)) + ' · ' : '') + 'посл. рассылка ' + last + '</div>' +
           (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') +
@@ -337,11 +367,218 @@
       });
     }
     $('bl-list').innerHTML = h || '<div class="dc-muted">' + (BL.rows.length ? 'Никого не нашлось.' : 'Должников нет.') + '</div>';
+    BL.view = rows; blSendCaption();
   }
   $('bl-q').oninput = blRender;
   $('bl-sort').onchange = function () { var v = $('bl-sort').value; BLS = v === 'name' ? { k: 'name', dir: 1 } : { k: v, dir: -1 }; blRender(); };
   $('bl-list').addEventListener('click', function (e) { var th = e.target.closest ? e.target.closest('th[data-k]') : null; if (!th) return; var k = th.getAttribute('data-k'); BLS = BLS.k === k ? { k: k, dir: -BLS.dir } : { k: k, dir: (k === 'name' || k === 'manager') ? 1 : -1 }; blRender(); });
-  $('bl-list').onclick = function (e) { var b = e.target.closest ? e.target.closest('.bl-link') : null; if (b) blCopy(b, b.getAttribute('data-id')); };
+
+  $('bl-list').onclick = function (e) {
+    var t = e.target, b = t.closest ? t.closest('.bl-link') : null;
+    if (b) return blCopy(b, b.getAttribute('data-id'));
+    if (t.classList && t.classList.contains('bl-one')) {
+      var id = Number(t.getAttribute('data-id')), d = BL.rows.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+      d.active = t.checked; callJ('bill_toggle', { id: id }).catch(function (er) { d.active = !t.checked; t.checked = d.active; setErr('bl-err', er.message); }).then(function () { blRender(); });
+    } else if (t.classList && t.classList.contains('bl-all')) {
+      var ids = (BL.view || []).map(function (x) { return x.id; }), v = t.checked; (BL.view || []).forEach(function (x) { x.active = v; });
+      callJ('bill_toggle', { ids: ids, value: v }).catch(function (er) { setErr('bl-err', er.message); }).then(function () { blRender(); });
+    }
+  };
+
+  // ---------- Billing: управление (только администраторы): всё, что было в старой панели ----------
+  function callJ(action, body) { MEMO = {}; return call0(action, {}, body || {}); }
+  function blEligible(d) { return d.active && d.status === 'linked' && !d.last && d.total > 0; }
+  function blSendCaption() {
+    var b = $('bl-send'); if (!b || $('bl-sendrow').hidden) return;
+    var n = (BL.view || []).filter(blEligible).length;
+    b.textContent = '📨 Отправить уведомления (' + n + ')'; b.disabled = !n || BL.sending;
+  }
+  $('bl-send').onclick = function () {
+    var list = (BL.view || []).filter(blEligible); if (!list.length || BL.sending) return;
+    if (!confirm('Отправить уведомление о долге ' + list.length + ' ' + plural(list.length, 'клиенту', 'клиентам', 'клиентам') + ' в Telegram?')) return;
+    BL.sending = true; blSendCaption(); setErr('bl-err', '');
+    var ids = list.map(function (d) { return d.id; }), tot = { sent: 0, blocked: 0, errors: 0 }, done = 0;
+    function next() {
+      if (!ids.length) { BL.sending = false; $('bl-sendmsg').textContent = 'Готово. Отправлено: ' + tot.sent + (tot.blocked ? ', заблокировали бота: ' + tot.blocked : '') + (tot.errors ? ', ошибок: ' + tot.errors : '') + '.'; return loadBill(); }
+      var part = ids.splice(0, 20);
+      $('bl-sendmsg').textContent = 'Отправляю… ' + done + ' из ' + (done + part.length + ids.length);
+      callJ('bill_send', { ids: part }).then(function (r) { tot.sent += r.sent; tot.blocked += r.blocked; tot.errors += r.errors; done += part.length; next(); })
+        .catch(function (er) { BL.sending = false; setErr('bl-err', er.message); blSendCaption(); loadBill(); });
+    }
+    next();
+  };
+  $('bl-tools').onclick = function (e) { var b = e.target.closest ? e.target.closest('button[data-p]') : null; if (b) blPanel(b.getAttribute('data-p') === BL.panel ? '' : b.getAttribute('data-p')); };
+  function blMsg(html, ok) { var m = $('bl-pmsg'); if (m) m.innerHTML = '<div class="' + (ok ? 'bl-ok' : 'bl-bad') + '">' + html + '</div>'; }
+  function blPanel(name, keep) {
+    BL.panel = name; var box = $('bl-panel');
+    Array.prototype.forEach.call($('bl-tools').querySelectorAll('button'), function (b) { b.classList.toggle('dc-main', b.getAttribute('data-p') === name); });
+    if (!name) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var fn = { upload: pUpload, template: pTemplate, broadcast: pBroadcast, managers: pManagers, clients: pClients, log: pLog, bot: pBot }[name];
+    if (fn && (!keep || name === 'managers')) fn(box);
+  }
+  function pUpload(box) {
+    box.innerHTML = '<h4>Загрузка долгов из Excel</h4><div class="dc-muted">Файлы из 1С: «ООО долги на ДД.ММ.ГГГГ.xlsx» и «ИП долги на ДД.ММ.ГГГГ.xlsx». Можно выбрать оба сразу. В названии файла должно быть «ООО долги» или «ИП долги». После загрузки статусы рассылки сбрасываются, и можно отправлять заново.</div>' +
+      '<input type="file" id="bl-file" accept=".xlsx" multiple><div id="bl-pmsg"></div>';
+    $('bl-file').onchange = function () {
+      var files = Array.prototype.slice.call(this.files || []), inp = this, out = [];
+      if (!files.length) return;
+      if (typeof DecompressionStream === 'undefined') return blMsg('Этот браузер не умеет читать Excel. Откройте сайт в обновлённом Chrome или Safari.', false);
+      blMsg('Читаю файлы…', true);
+      (function step(i) {
+        if (i >= files.length) { inp.value = ''; blMsg(out.join('<br>'), out.every(function (x) { return x.indexOf('Ошибка') < 0; })); return loadBill(); }
+        var f = files[i], up = f.name.toUpperCase(), kind = up.indexOf('ООО ДОЛГИ') >= 0 ? 'ooo' : up.indexOf('ИП ДОЛГИ') >= 0 ? 'ip' : '';
+        if (!kind) { out.push('Ошибка: «' + esc(f.name) + '»: в названии нет «ООО долги» или «ИП долги»'); return step(i + 1); }
+        var dm = up.match(/НА (\d{2}\.\d{2}\.\d{4})/);
+        xlsxRows(f).then(function (rows) {
+          var data = parseDebts(rows); if (!data.length) throw new Error('в файле нет строк с клиентами');
+          return callJ('bill_upload', { kind: kind, date: dm ? dm[1] : '', filename: f.name, rows: data });
+        }).then(function (r) { out.push('✅ ' + esc(f.name) + ': ' + r.rows + ' строк, новых клиентов ' + r.new + ', сумма ' + rub(r.sum)); })
+          .catch(function (er) { out.push('Ошибка: «' + esc(f.name) + '»: ' + esc(er.message)); }).then(function () { step(i + 1); });
+      })(0);
+    };
+  }
+  function u16(b, o) { return b[o] | b[o + 1] << 8; }
+  function u32(b, o) { return (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0; }
+  function inflate(bytes) { var s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new Response(s).arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+  function zipText(z, name) {
+    var f = z.files[name]; if (!f) return Promise.resolve(null);
+    var nl = u16(z.b, f.lo + 26), el = u16(z.b, f.lo + 28), st = f.lo + 30 + nl + el, data = z.b.subarray(st, st + f.csize);
+    return (f.method === 0 ? Promise.resolve(data) : inflate(data)).then(function (o) { return new TextDecoder().decode(o); });
+  }
+  function xlsxRows(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf), e = b.length - 22; while (e >= 0 && u32(b, e) !== 0x06054b50) e--;
+      if (e < 0) throw new Error('это не файл Excel (.xlsx)');
+      var n = u16(b, e + 10), p = u32(b, e + 16), files = {};
+      for (var i = 0; i < n && u32(b, p) === 0x02014b50; i++) {
+        var nl = u16(b, p + 28), el = u16(b, p + 30), cl = u16(b, p + 32);
+        files[new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl))] = { method: u16(b, p + 10), csize: u32(b, p + 20), lo: u32(b, p + 42) };
+        p += 46 + nl + el + cl;
+      }
+      var z = { b: b, files: files }, sheets = Object.keys(files).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort(function (a, c) { return parseInt(a.replace(/\D/g, ''), 10) - parseInt(c.replace(/\D/g, ''), 10); });
+      if (!sheets.length) throw new Error('в файле нет листа с данными');
+      return zipText(z, 'xl/sharedStrings.xml').then(function (sx) {
+        var ss = [];
+        if (sx) Array.prototype.forEach.call(new DOMParser().parseFromString(sx, 'application/xml').getElementsByTagName('si'), function (si) { var t = ''; Array.prototype.forEach.call(si.getElementsByTagName('t'), function (x) { t += x.textContent; }); ss.push(t); });
+        return zipText(z, sheets[0]).then(function (xml) {
+          var rows = [], doc = new DOMParser().parseFromString(xml, 'application/xml');
+          Array.prototype.forEach.call(doc.getElementsByTagName('c'), function (c) {
+            var m = /^([A-Z]+)(\d+)$/.exec(c.getAttribute('r') || ''); if (!m) return;
+            var col = 0; for (var k = 0; k < m[1].length; k++) col = col * 26 + m[1].charCodeAt(k) - 64; col--;
+            var ri = parseInt(m[2], 10) - 1, t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], val = null;
+            if (t === 'inlineStr') { val = ''; Array.prototype.forEach.call(c.getElementsByTagName('t'), function (x) { val += x.textContent; }); }
+            else if (v) { var tx = v.textContent; val = t === 's' ? ss[parseInt(tx, 10)] : t === 'str' || t === 'e' ? tx : t === 'b' ? tx === '1' : (isNaN(parseFloat(tx)) ? tx : parseFloat(tx)); }
+            if (val === null) return;
+            (rows[ri] = rows[ri] || [])[col] = val;
+          });
+          return rows.filter(Boolean);
+        });
+      });
+    });
+  }
+  function parseDebts(rows) {   // те же правила, что в старом биллинге: колонка A «Компания, Менеджер», C — долг, D — дни просрочки
+    var out = [];
+    rows.forEach(function (r) {
+      var c0 = r[0]; if (c0 === undefined || c0 === null || c0 === '') return;
+      var raw = String(c0).trim(), up = raw.toUpperCase();
+      if (!raw || up.indexOf('NAN') >= 0 || up.indexOf('ИТОГО') >= 0 || up.indexOf('КОНТРАГЕНТ') === 0) return;
+      var parts = raw.split(','), v = r[2], debt = 0, dv = r[3], days = 0;
+      if (typeof v === 'number') debt = v; else if (v != null && v !== '') { var n = parseFloat(String(v).replace(/[\s ]/g, '').replace(',', '.')); debt = isNaN(n) ? 0 : n; }
+      if (dv != null && dv !== '') { var dn = parseFloat(dv); days = isNaN(dn) ? 0 : Math.trunc(dn); }
+      out.push({ company: parts[0].trim(), manager: parts.length > 1 ? parts[1].trim() : 'Не указан', debt: debt, days: days });
+    });
+    return out;
+  }
+  function pTemplate(box) {
+    box.innerHTML = '<h4>Шаблон сообщения клиенту</h4><div class="dc-muted bl-vars">Можно вставлять: <code>{company}</code> <code>{debt_ooo}</code> <code>{debt_ip}</code> <code>{total_debt}</code> <code>{overdue_days}</code> <code>{manager_name}</code> <code>{manager_phone}</code> <code>{manager_tg}</code></div>' +
+      '<textarea id="bl-tpl"></textarea><div class="dc-row"><button class="dc-btn dc-main" id="bl-tpl-save" type="button">Сохранить шаблон</button><button class="dc-btn" id="bl-tpl-test" type="button">Прислать пример мне в Telegram</button></div><div id="bl-pmsg"></div>';
+    $('bl-tpl').value = BL.template || '';
+    $('bl-tpl-save').onclick = function () { callJ('bill_template', { template: $('bl-tpl').value }).then(function () { BL.template = $('bl-tpl').value; blMsg('Шаблон сохранён', true); }).catch(function (e) { blMsg(esc(e.message), false); }); };
+    $('bl-tpl-test').onclick = function () {
+      callJ('bill_template', { template: $('bl-tpl').value }).then(function () { BL.template = $('bl-tpl').value; return callJ('bill_test', {}); })
+        .then(function () { blMsg('Пример отправлен вам в Telegram (в личный чат с ботом)', true); }).catch(function (e) { blMsg(esc(e.message), false); });
+    };
+  }
+  function pBroadcast(box) {
+    box.innerHTML = '<h4>Сообщение всем привязанным клиентам</h4><div class="dc-muted">Уйдёт всем клиентам, которые подключили бота (кроме заблокировавших). Используйте для важных объявлений.</div><textarea id="bl-bt" placeholder="Текст сообщения…"></textarea>' +
+      '<button class="dc-btn dc-main" id="bl-bt-send" type="button">🚀 Отправить всем</button><div id="bl-pmsg"></div>';
+    $('bl-bt-send').onclick = function () {
+      var t = $('bl-bt').value.trim(); if (!t) return blMsg('Введите текст', false);
+      var n = BL.rows.filter(function (d) { return d.status === 'linked'; }).length;
+      if (!confirm('ВНИМАНИЕ! Сообщение уйдёт всем привязанным клиентам. Продолжить?')) return;
+      blMsg('Отправляю…', true); this.disabled = true; var btn = this;
+      callJ('bill_broadcast', { text: t }).then(function (r) { blMsg('Отправлено: ' + r.sent + (r.blocked ? ', заблокировали бота: ' + r.blocked : ''), true); $('bl-bt').value = ''; })
+        .catch(function (e) { blMsg(esc(e.message), false); }).then(function () { btn.disabled = false; });
+    };
+  }
+  function mgRow(m) {
+    var heads = (BL.managers || []).filter(function (x) { return x.is_head && x.id !== m.id; });
+    return '<div class="bl-mg" data-id="' + m.id + '"><div><label>Имя</label><input class="mg-name" value="' + esc(m.name) + '"></div>' +
+      '<div><label>Телефон</label><input class="mg-phone" value="' + esc(m.phone) + '" inputmode="tel"></div>' +
+      '<div><label>Telegram</label><input class="mg-tg" value="' + esc(m.telegram) + '" placeholder="@имя"></div>' +
+      '<div><label>Руководитель (РОП)</label><select class="mg-head"' + (m.is_head ? ' disabled' : '') + '><option value="0">Нет</option>' + heads.map(function (h) { return '<option value="' + h.id + '"' + (h.id === m.head_id ? ' selected' : '') + '>' + esc(h.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label><input type="checkbox" class="bl-ck mg-ishead"' + (m.is_head ? ' checked' : '') + '> сам РОП</label></div>' +
+      '<div class="bl-mb"><button class="dc-btn dc-main mg-save" type="button">Сохранить</button>' + (m.id ? '<button class="dc-btn bl-rm mg-del" type="button">Удалить</button>' : '') + '</div></div>';
+  }
+  function pManagers(box) {
+    box.innerHTML = '<h4>Менеджеры и РОПы</h4><div class="dc-muted">Контакты попадают в сообщение клиенту ({manager_phone}, {manager_tg}). РОП видит долги своих подчинённых. Telegram менеджера нужен ещё и для команды /debt в боте.</div>' +
+      (BL.managers || []).map(mgRow).join('') + '<h4 style="margin-top:12px">Добавить менеджера</h4>' + mgRow({ id: 0, name: '', phone: '', telegram: '', head_id: 0, is_head: false }) + '<div id="bl-pmsg"></div>';
+  }
+  $('bl-panel').addEventListener('click', function (e) {
+    var t = e.target, row = t.closest ? t.closest('.bl-mg') : null;
+    if (row && t.classList.contains('mg-save')) {
+      var id = Number(row.getAttribute('data-id')), body = { id: id, name: row.querySelector('.mg-name').value, phone: row.querySelector('.mg-phone').value, telegram: row.querySelector('.mg-tg').value, is_head: row.querySelector('.mg-ishead').checked, head_id: Number(row.querySelector('.mg-head').value) };
+      callJ('bill_manager', body).then(function () { return loadBill(); }).then(function () { blMsg('Сохранено', true); }).catch(function (er) { blMsg(esc(er.message), false); });
+    } else if (row && t.classList.contains('mg-del')) {
+      if (!confirm('Удалить менеджера? Его клиенты останутся без менеджера.')) return;
+      callJ('bill_manager_del', { id: Number(row.getAttribute('data-id')) }).then(loadBill).catch(function (er) { blMsg(esc(er.message), false); });
+    } else if (t.classList && t.classList.contains('cl-del')) {
+      var cid = Number(t.getAttribute('data-id')); if (!confirm('Удалить клиента из базы? Привязка к Telegram пропадёт.')) return;
+      callJ('bill_delete', { id: cid }).then(function () { pClients($('bl-panel')); loadBill(); }).catch(function (er) { blMsg(esc(er.message), false); });
+    } else if (t.classList && t.classList.contains('cl-copy')) blCopy(t, t.getAttribute('data-id'));
+    else if (t.id === 'cl-csv') blCsv();
+    else if (t.id === 'bot-set') pBot($('bl-panel'), true);
+  });
+  $('bl-panel').addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('mg-ishead')) { var s = e.target.closest('.bl-mg').querySelector('.mg-head'); s.disabled = e.target.checked; if (e.target.checked) s.value = '0'; } });
+  var CL = [];
+  function pClients(box) {
+    box.innerHTML = '<h4>Все клиенты в базе</h4><div class="dc-muted">Здесь и клиенты без долга. Можно скопировать ссылку для привязки, удалить лишнего или скачать список ссылок для тех, кто ещё не привязан.</div>' +
+      '<div class="dc-row bl-ctl"><input id="cl-q" type="search" placeholder="Поиск…" autocomplete="off"><button class="dc-btn" id="cl-csv" type="button">⬇️ Ссылки (CSV)</button></div><div id="cl-list"><div class="dc-muted">Загружаю…</div></div><div id="bl-pmsg"></div>';
+    callJ('bill_all', {}).then(function (r) { CL = r.debtors || []; clRender(); $('cl-q').oninput = clRender; }).catch(function (e) { $('cl-list').innerHTML = ''; blMsg(esc(e.message), false); });
+  }
+  function clRender() {
+    var q = ($('cl-q') ? $('cl-q').value : '').trim().toLowerCase().replace(/ё/g, 'е'), dot = { none: '⚪', linked: '🟢', blocked: '🔴' };
+    var rows = CL.filter(function (d) { return !q || (d.company + ' ' + d.manager).toLowerCase().replace(/ё/g, 'е').indexOf(q) >= 0; });
+    $('cl-list').innerHTML = rows.map(function (d) {
+      return '<div class="bl-r"><div class="bl-h"><span class="bl-nm">' + dot[d.status] + ' ' + esc(d.company) + '</span><span class="bl-s">' + (d.total > 0 ? rub(d.total) : 'без долга') + '</span></div><div class="bl-s">' + esc(shortName(d.manager) || '—') + '</div>' +
+        '<div class="bl-f"><span>' + (d.status === 'linked' ? 'привязан' : d.status === 'blocked' ? 'заблокировал бота' : '<span class="bl-u">' + esc(blUrl(d.id).replace('https://', '')) + '</span>') + '</span><span>' +
+        (d.status !== 'linked' ? '<button class="dc-btn cl-copy" data-id="' + d.id + '" type="button">🔗 Ссылка</button> ' : '') + '<button class="dc-btn bl-rm cl-del" data-id="' + d.id + '" type="button">Удалить</button></span></div></div>';
+    }).join('') || '<div class="dc-muted">Никого нет.</div>';
+  }
+  function blCsv() {
+    var lines = ['Компания;Менеджер;Ссылка для привязки'];
+    CL.filter(function (d) { return d.status === 'none'; }).forEach(function (d) { lines.push('"' + d.company.replace(/"/g, '""') + '";"' + (d.manager || '').replace(/"/g, '""') + '";' + blUrl(d.id)); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'nunchi_links.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  var LOGN = { upload_excel: 'Загрузка Excel', toggle_active: 'Галочка', delete_debtor: 'Удаление клиента', send_notifications: 'Рассылка', broadcast: 'Сообщение всем', update_template: 'Шаблон', update_manager: 'Менеджер', delete_manager: 'Удаление менеджера', client_bind: 'Клиент привязал Telegram' };
+  function pLog(box) {
+    box.innerHTML = '<h4>История действий</h4><div id="bl-lg"><div class="dc-muted">Загружаю…</div></div><div id="bl-pmsg"></div>';
+    callJ('bill_log', {}).then(function (r) {
+      $('bl-lg').innerHTML = (r.log || []).map(function (l) { return '<div class="bl-r"><div class="bl-h"><span class="bl-nm">' + esc(LOGN[l.type] || l.type) + (l.company ? ' · ' + esc(l.company) : '') + '</span><span class="bl-s">' + esc(l.t.slice(8, 10) + '.' + l.t.slice(5, 7) + ' ' + l.t.slice(11, 16)) + '</span></div><div class="bl-s">' + esc(l.d) + '</div></div>'; }).join('') || '<div class="dc-muted">Пока пусто.</div>';
+    }).catch(function (e) { $('bl-lg').innerHTML = ''; blMsg(esc(e.message), false); });
+  }
+  function pBot(box, set) {
+    box.innerHTML = '<h4>Telegram-бот</h4><div id="bot-st" class="dc-muted">Проверяю…</div><div id="bl-pmsg"></div>';
+    callJ('bill_bot', set ? { set: 1 } : {}).then(function (r) {
+      if (!r.ok) { $('bot-st').innerHTML = '<span class="bl-bad">' + esc(r.error) + '</span>'; return; }
+      $('bot-st').innerHTML = 'Бот: <b>@' + esc(r.bot) + '</b><br>' + (r.on_site ? '<span class="bl-ok">✅ Бот принимает сообщения клиентов на этом сайте.</span>' : '<span class="bl-bad">Бот пока работает не на сайте (приём сообщений: ' + (r.webhook ? esc(r.webhook) : 'старый сервер') + ').</span><br><div class="dc-muted">Перед включением остановите старого бота на прежнем сервере, иначе они будут мешать друг другу.</div><button class="dc-btn dc-main" id="bot-set" type="button" style="margin-top:6px">Включить бота на сайте</button>') +
+        (r.pending ? '<br>Ждут обработки сообщений: ' + r.pending : '') + (r.last_error ? '<br><span class="bl-bad">Последняя ошибка: ' + esc(r.last_error) + '</span>' : '');
+      if (r.message) blMsg(esc(r.message), r.on_site);
+    }).catch(function (e) { $('bot-st').innerHTML = '<span class="bl-bad">' + esc(e.message) + '</span>'; });
+  }
+
 
   // ---------- продажи за месяц по менеджерам ----------
   var MS_MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
