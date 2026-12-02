@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['robot/test/probe.flag', 'tools/probe_1c.py', 'tools/build_managers.py', 'tools/managers_template.html', 'tools/docs_section.html', '.github/workflows/managers.yml']
+    paths: ['robot/test/probe.flag', 'tools/probe_1c.py', 'tools/build_managers.py', 'tools/managers_template.html', 'tools/docs_section.html', 'tools/shell.html', '.github/workflows/managers.yml']
 
 permissions:
   contents: write

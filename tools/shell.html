@@ -26,10 +26,10 @@ button:disabled{opacity:.55}
   <h1 class="mark">Nunchi<sup>®</sup></h1>
   <p class="tag">Тонкое искусство продаж</p>
   <label for="p">Пароль команды</label>
-  <div class="pw"><input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="eye" id="eye" aria-label="Показать пароль" title="Показать пароль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg></button></div>
+  <div class="pw"><input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" id="eye" aria-label="Показать пароль" title="Показать пароль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg></button></div>
   <button id="b" type="submit">Войти</button>
   <div class="err" id="e" role="alert"></div>
-  <p class="foot">Пароль нужен один раз — телефон его запомнит.</p>
+  <p class="foot">Пароль нужен один раз — браузер его запомнит.</p>
 </form></div>
 <script id="payload" type="application/json">__PAYLOAD__</script>
 <script>
@@ -47,7 +47,15 @@ button:disabled{opacity:.55}
     var buf = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(P.i)}, key, b64(P.c));
     return new TextDecoder().decode(buf);
   }
-  function show(html){ setTimeout(function(){ try{ if(document.getElementById('f')) fail('Не открылось — нажмите «Войти» ещё раз.'); }catch(e){} }, 8000); document.open(); document.write(html); document.close(); }
+  function put(html){ document.open(); document.write(html); document.close(); }
+  function show(html){
+    // если страница ещё грузится, браузер может проигнорировать замену — ждём конца загрузки и пробуем ещё раз, если не вышло
+    var why = '';
+    var go = function(){ try { put(html); } catch(e) { why = ' (' + (e && e.message || e) + ')'; }
+      setTimeout(function(){ try { if (document.getElementById('f')) put(html); } catch(e) {} }, 2500);
+      setTimeout(function(){ try { if (document.getElementById('f')) fail('Не открылось' + why + ' — нажмите «Войти» ещё раз.'); } catch(e) {} }, 9000); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', function(){ setTimeout(go, 0); });
+  }
   var f = document.getElementById('f'), inp = document.getElementById('p'), btn = document.getElementById('b'), err = document.getElementById('e');
   function fail(msg){ btn.disabled = false; btn.textContent = 'Войти'; err.textContent = msg || ''; }
   var savedK = null, savedPw = null; try { savedK = localStorage.getItem(KK); savedPw = localStorage.getItem(KEY); } catch(e) {}
@@ -63,7 +71,8 @@ button:disabled{opacity:.55}
   document.getElementById('eye').addEventListener('click', function(){ var sh = inp.type === 'password'; inp.type = sh ? 'text' : 'password'; document.getElementById('slash').style.display = sh ? '' : 'none'; inp.focus(); });
   f.addEventListener('submit', function(ev){
     ev.preventDefault();
-    var pw = inp.value.trim(); if (!pw) return;
+    var pw = inp.value.trim();
+    if (!pw) { if (savedK || savedPw) { btn.disabled = true; btn.textContent = 'Открываю…'; err.textContent = ''; auto(); } return; }   // пароль уже запомнен: просто открываем
     btn.disabled = true; btn.textContent = 'Открываю…'; err.textContent = '';
     rawKey(pw).then(function(raw){ return openWith(raw).then(function(html){ try { localStorage.setItem(KK, tob64(raw)); localStorage.removeItem(KEY); } catch(e) {} show(html); }); })
       .catch(function(){ fail('Неверный пароль'); inp.select(); });
