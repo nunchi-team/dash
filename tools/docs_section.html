@@ -562,7 +562,7 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'nunchi_links.csv';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
-  var LOGN = { upload_excel: 'Загрузка Excel', toggle_active: 'Галочка', delete_debtor: 'Удаление клиента', send_notifications: 'Рассылка', broadcast: 'Сообщение всем', update_template: 'Шаблон', update_manager: 'Менеджер', delete_manager: 'Удаление менеджера', client_bind: 'Клиент привязал Telegram' };
+  var LOGN = { upload_excel: 'Загрузка Excel', toggle_active: 'Галочка', delete_debtor: 'Удаление клиента', send_notifications: 'Рассылка', broadcast: 'Сообщение всем', update_template: 'Шаблон', update_manager: 'Менеджер', delete_manager: 'Удаление менеджера', client_bind: 'Клиент привязал Telegram', manager_login: 'Вход менеджера (старый биллинг)' };
   function pLog(box) {
     box.innerHTML = '<h4>История действий</h4><div id="bl-lg"><div class="dc-muted">Загружаю…</div></div><div id="bl-pmsg"></div>';
     callJ('bill_log', {}).then(function (r) {
