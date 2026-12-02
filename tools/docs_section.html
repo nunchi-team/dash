@@ -223,7 +223,8 @@
   var LIB = window.NUNCHI_LIB || '/lib/';
   var $ = function (id) { return document.getElementById(id); };
   var S = { admin: false, stamps: null, token: '', name: '', all: false, maxMonths: null, clients: [], client: null, org: '', unpaid: null, act: null, inv: null, fonts: null, orgs: [], actOrg: '', match: [] };
-  try { var sv = JSON.parse(sessionStorage.getItem('nunchi_docs') || 'null'); if (sv && sv.token) { S.token = sv.token; S.name = sv.name; S.all = sv.all; S.admin = !!sv.admin; S.maxMonths = sv.maxMonths; S.match = sv.match || []; } } catch (e) {}
+  // PIN не запоминается: при каждом открытии или обновлении страницы он вводится заново (пароль сайта запоминается отдельно)
+  try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
 
   function show(el, on) { if (typeof el === 'string') el = $(el); el.hidden = !on; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -282,7 +283,6 @@
     $('dc-enter').disabled = true; setErr('dc-login-err', '');
     call('login', { pin: pin }, true).then(function (r) {
       S.token = r.token; S.name = r.name; S.all = !!r.all; S.admin = !!r.admin; S.maxMonths = r.max_months || null; S.match = r.match || [];
-      try { sessionStorage.setItem('nunchi_docs', JSON.stringify({ token: S.token, name: S.name, all: S.all, admin: S.admin, maxMonths: S.maxMonths, match: S.match })); } catch (e) {}
       $('dc-pin').value = ''; start();
     }).catch(function (e) { setErr('dc-login-err', e.message); }).then(function () { $('dc-enter').disabled = false; });
   }
