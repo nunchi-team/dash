@@ -199,6 +199,7 @@ html:not(.nn-locked) #nn-lockhint { display: none; }
       <span>прошлая неделя <b data-draw="v" data-source="wk" data-row="0" data-field="points_prev" data-fmt="int">—</b></span>
       <span>та же неделя 2025 <b data-draw="v" data-source="wk" data-row="0" data-field="points_ly" data-fmt="int">—</b></span>
     </div>
+    <p class="note" data-draw="wkpart" data-source="wk" hidden>Неделя ещё идёт: данные по <b data-draw="v" data-source="wk" data-row="0" data-field="week_end" data-fmt="dm">—</b>. За те же дни прошлой недели было <b data-draw="v" data-source="wk" data-row="0" data-field="points_pw" data-fmt="int">—</b>. Сравнивайте с этим числом, а не с целой прошлой неделей.</p>
     <div class="row">
       <span>заказов <b data-draw="v" data-source="wk" data-row="0" data-field="orders" data-fmt="int">—</b></span>
     </div>
@@ -301,7 +302,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
       if (!weekly.length) return [];
       const n = (r, k) => Number(r[k]); const a = weekly[weekly.length - 1], b = weekly[weekly.length - 2] || a;
       const pct = (x, y) => (y ? Math.round((x / y - 1) * 1000) / 10 : 0);
-      return [{ week: a.week, week_end: a.week_end, points: n(a, 'points'), points_prev: n(b, 'points'), points_ly: n(a, 'points_ly'),
+      return [{ week: a.week, week_end: a.week_end, points: n(a, 'points'), points_prev: n(b, 'points'), points_ly: n(a, 'points_ly'), points_pw: n(a, 'points_pw'), partial: n(a, 'partial'),
         d_ly: pct(n(a, 'points'), n(a, 'points_ly')), orders: n(a, 'orders'),
         active: n(a, 'active'), active_ly: n(a, 'active_ly'), at_risk: n(a, 'at_risk'), came: n(a, 'new') + n(a, 'returned'), lost: n(a, 'lost') }];
     }
@@ -381,6 +382,9 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
     document.querySelectorAll('#dash-root #yearbox').forEach((x) => { x.hidden = !open; });
     if (open) dash.draw('months');
   }));
+  dash.draw('wkpart', (el) => {
+    const w = dash.data('wk'); el.hidden = !(w.status === 'ok' && w.data && w.data[0] && num(w.data[0].partial) === 1);
+  });
   dash.draw('kick', (el) => {
     const w = dash.data('wk'), p = dash.data('p26');
     const show = new Set();

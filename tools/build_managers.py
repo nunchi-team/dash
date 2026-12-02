@@ -200,6 +200,7 @@ def compute(orders, clients, emps, today, cord=None):
             'week': ws.isoformat(), 'week_end': we.isoformat(),
             'orders': str(docs_between(ws, we)), 'points': str(len(points_between(ws, we))),
             'points_ly': str(len(points_between(ws - ly, we - ly))),
+            'points_pw': str(len(points_between(ws - dt.timedelta(days=7), we - dt.timedelta(days=7)))),   # те же дни прошлой недели
             'new': str(sum(1 for _, t in came if t == 'new')), 'returned': str(sum(1 for _, t in came if t == 'ret')),
             'lost': str(len(lost_between(ws, we))),
             'active': str(active_on(we)), 'active_ly': str(active_on(we - ly)),
