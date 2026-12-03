@@ -51,6 +51,7 @@ button, input { font: inherit; color: inherit; }
 .lines button:disabled { cursor: default; opacity: .55; }
 .meta { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--muted); }
 .link { background: none; border: 0; padding: 0; font-weight: 700; color: var(--ink); cursor: pointer; }
+a.link { text-decoration: none; font-size: inherit; }
 .tagline { color: var(--amber); font-weight: 600; font-size: 14px; line-height: 1.2; text-align: right; }
 main { max-width: 1000px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left)) 64px; display: flex; flex-direction: column; gap: 20px; }
 h1 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
@@ -135,7 +136,7 @@ td.order { color: var(--bad); font-weight: 800; }
 .batch .stepper { width: 200px; } .batch .stepper input { font-size: 16px; padding: 6px; }
 .batch .lack { grid-column: 2 / -1; font-size: 13px; color: var(--bad); margin: 0; }
 .empty { border: 1.5px dashed var(--line); border-radius: 18px; padding: 28px; text-align: center; color: var(--muted); }
-@media (max-width: 640px) { .tagline { display: none; } th:nth-child(5), td:nth-child(5) { display: none; } .batch { grid-template-columns: auto 1fr; } .batch .mv { grid-column: 2; } .planbar { border-radius: 18px; } .ot th:nth-child(2), .ot td:nth-child(2), .tt.hasstock th:nth-child(2), .tt.hasstock tr:not(.grp) td:nth-child(2) { display: none; } .meta { margin-left: 0; width: 100%; justify-content: space-between; } th, td { padding: 8px 9px; } }
+@media (max-width: 640px) { .meta { flex-wrap: wrap; gap: 6px 14px; } #toMgr { margin-right: auto; } .tagline { display: none; } th:nth-child(5), td:nth-child(5) { display: none; } .batch { grid-template-columns: auto 1fr; } .batch .mv { grid-column: 2; } .planbar { border-radius: 18px; } .ot th:nth-child(2), .ot td:nth-child(2), .tt.hasstock th:nth-child(2), .tt.hasstock tr:not(.grp) td:nth-child(2) { display: none; } .meta { margin-left: 0; width: 100%; justify-content: space-between; } th, td { padding: 8px 9px; } }
 dialog.pub { overflow: auto; border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 dialog.pub::backdrop { background: rgba(0,0,0,.45); }
 .pub form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -194,7 +195,7 @@ select.inp { appearance: auto; }
       <button disabled title="Скоро">Лимонады</button>
       <button disabled title="Скоро">Джин</button>
     </nav>
-    <div class="meta"><span class="tagline">Тонкое искусство<br>рецептуры</span><span id="stamp"></span><button class="link" id="planBtn" hidden>План варок</button><button class="link" id="logout">Выйти</button></div>
+    <div class="meta"><span class="tagline">Тонкое искусство<br>рецептуры</span><a class="link" id="toMgr" href="/" title="Вернуться на сайт менеджеров">← К менеджерам</a><span id="stamp"></span><button class="link" id="planBtn" hidden>План варок</button><button class="link" id="logout">Выйти</button></div>
   </div></header>
   <main>
     <section id="list">
