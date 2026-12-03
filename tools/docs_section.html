@@ -186,6 +186,15 @@
 #dc-bar .dc-ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--color-border-line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;background:var(--color-bg)}
 #dc-bar .dc-un{display:flex;flex-direction:column;line-height:1.25;min-width:0}#dc-bar .dc-un b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}#dc-bar .dc-un small{font-size:12px;color:var(--color-fg-muted)}
 #dc-bar .dc-chev{font-size:12px;color:var(--color-fg-muted)}
+#dc-bar #dc-adminbar{display:contents}#dc-bar #dc-adminbar[hidden]{display:none}
+#dc-bar .dc-acts .dc-btn{white-space:nowrap}
+#dc-bar .dc-chev{align-self:center;line-height:1}
+@media (max-width:640px){
+  #dc-bar.dc-top{flex-wrap:wrap;gap:12px}
+  #dc-bar .dc-user{flex:1 1 100%}
+  #dc-bar .dc-acts{flex:1 1 100%;justify-content:stretch;gap:8px}
+  #dc-bar .dc-acts .dc-btn{flex:1 1 0;padding-left:10px;padding-right:10px;text-align:center;font-size:14px}
+}
 #dc-bar .dc-menu{position:absolute;z-index:5;top:100%;left:0;margin-top:6px;min-width:190px;padding:6px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #dc-bar .dc-menuitem{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:9px 10px;border:0;border-radius:8px;background:none;color:#B4351F;cursor:pointer}
 #dc-bar .dc-sw{color:var(--color-fg)}
