@@ -41,7 +41,7 @@
         <div class="bl-pn" id="bl-panel" hidden></div>
       </div>
       <div class="bl-tot" id="bl-tot"></div>
-      <div class="bl-send" id="bl-sendrow" hidden><button class="dc-btn dc-main" id="bl-send" type="button"></button><span class="dc-muted" id="bl-sendmsg"></span></div>
+      <div class="bl-send" id="bl-sendrow" hidden><button class="dc-btn dc-main" id="bl-send" type="button"></button><button class="dc-btn" id="bl-resend" type="button"></button><span class="dc-muted" id="bl-sendmsg"></span></div>
       <div class="dc-row bl-ctl"><input id="bl-q" type="search" placeholder="Поиск по компании или менеджеру…" autocomplete="off"><select id="bl-sort" aria-label="Сортировка"><option value="total">Сначала большой долг</option><option value="days">Сначала долгая просрочка</option><option value="name">По названию</option></select></div>
       <div id="bl-list"></div>
       <div class="dc-err" id="bl-err" hidden></div>
@@ -392,25 +392,30 @@
   // ---------- Billing: управление (только администраторы): всё, что было в старой панели ----------
   function callJ(action, body) { MEMO = {}; return call0(action, {}, body || {}); }
   function blEligible(d) { return d.active && d.status === 'linked' && !d.last && d.total > 0; }
+  function blResendOk(d) { return d.active && d.status === 'linked' && !!d.last && d.total > 0; }
   function blSendCaption() {
     var b = $('bl-send'); if (!b || $('bl-sendrow').hidden) return;
     var n = (BL.view || []).filter(blEligible).length;
     b.textContent = '📨 Отправить уведомления (' + n + ')'; b.disabled = !n || BL.sending;
+    var r = $('bl-resend'), m = (BL.view || []).filter(blResendOk).length;
+    if (r) { r.textContent = '↻ Отправить ещё раз (' + m + ')'; r.disabled = !m || BL.sending; r.title = 'Тем, кому уже отправляли, но отмеченным галочкой'; }
   }
-  $('bl-send').onclick = function () {
-    var list = (BL.view || []).filter(blEligible); if (!list.length || BL.sending) return;
-    if (!confirm('Отправить уведомление о долге ' + list.length + ' ' + plural(list.length, 'клиенту', 'клиентам', 'клиентам') + ' в Telegram?')) return;
+  function blRun(force) {
+    var list = (BL.view || []).filter(force ? blResendOk : blEligible); if (!list.length || BL.sending) return;
+    if (!confirm((force ? 'Отправить ещё раз (им уже отправляли) уведомление о долге ' : 'Отправить уведомление о долге ') + list.length + ' ' + plural(list.length, 'клиенту', 'клиентам', 'клиентам') + ' в Telegram?')) return;
     BL.sending = true; blSendCaption(); setErr('bl-err', '');
     var ids = list.map(function (d) { return d.id; }), tot = { sent: 0, blocked: 0, errors: 0 }, done = 0;
     function next() {
       if (!ids.length) { BL.sending = false; $('bl-sendmsg').textContent = 'Готово. Отправлено: ' + tot.sent + (tot.blocked ? ', заблокировали бота: ' + tot.blocked : '') + (tot.errors ? ', ошибок: ' + tot.errors : '') + '.'; return loadBill(); }
       var part = ids.splice(0, 20);
       $('bl-sendmsg').textContent = 'Отправляю… ' + done + ' из ' + (done + part.length + ids.length);
-      callJ('bill_send', { ids: part }).then(function (r) { tot.sent += r.sent; tot.blocked += r.blocked; tot.errors += r.errors; done += part.length; next(); })
+      callJ('bill_send', { ids: part, force: force ? 1 : 0 }).then(function (r) { tot.sent += r.sent; tot.blocked += r.blocked; tot.errors += r.errors; done += part.length; next(); })
         .catch(function (er) { BL.sending = false; setErr('bl-err', er.message); blSendCaption(); loadBill(); });
     }
     next();
-  };
+  }
+  $('bl-send').onclick = function () { blRun(false); };
+  $('bl-resend').onclick = function () { blRun(true); };
   $('bl-tools').onclick = function (e) { var b = e.target.closest ? e.target.closest('button[data-p]') : null; if (b) blPanel(b.getAttribute('data-p') === BL.panel ? '' : b.getAttribute('data-p')); };
   function blMsg(html, ok) { var m = $('bl-pmsg'); if (m) m.innerHTML = '<div class="' + (ok ? 'bl-ok' : 'bl-bad') + '">' + html + '</div>'; }
   function blPanel(name, keep) {
