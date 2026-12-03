@@ -6,7 +6,11 @@
 Единицы и связь с названиями в рецептах, которые пользователь поправил в таблице склада, сохраняются при следующих загрузках.
 """
 import datetime
+import hashlib
+import json
+import os
 import re
+import urllib.request
 
 MSK = datetime.timezone(datetime.timedelta(hours=3))
 STOCK_NAME = "Нунчи склад — остатки"
@@ -252,19 +256,83 @@ def read_current(values):
     return cur
 
 
+STOCK_API = "https://api.nunchidrink.ru/nunchi-api/api.php"
+WH_ORDER = ["Основной склад", "Тихвин (Склад Юг)"]
+
+
+def wh_label(name):
+    """Склады Тихвин и Склад Юг в отчёте 1С идут одной колонкой «Тихвин (Склад Юг)»."""
+    n = (name or "").lower()
+    return "Тихвин (Склад Юг)" if ("тихвин" in n or "склад юг" in n) else (name or "").strip()
+
+
+def fetch_1c():
+    """Остатки напрямую из 1С через наш сервер (регистр «ЗапасыНаСкладах»). Нет ключа или ошибка → None (берём отчёт из папки)."""
+    key = os.environ.get("STOCK_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        url = "%s?action=stock&key=%s" % (os.environ.get("STOCK_URL", STOCK_API), key)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "nunchi-robot"}), timeout=55) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return d if isinstance(d.get("items"), list) and d["items"] else None
+    except Exception:
+        return None
+
+
+def report_from_1c(d):
+    """Данные 1С → те же строки, что у отчёта «Остатки» из письма (дальше разбор общий)."""
+    whs = list(WH_ORDER)
+    items = []
+    for it in d["items"]:
+        w = it.get("wh") or {}
+        if isinstance(w, list):
+            w = {}
+        merged = {}
+        for k, v in w.items():
+            merged[wh_label(k)] = merged.get(wh_label(k), 0.0) + float(v or 0)
+        for k, v in merged.items():
+            if k not in whs and abs(v) > 1e-9:
+                whs.append(k)
+        items.append((it, merged))
+    top = ["Организация", "Итого по всем складам", "", ""]
+    sub = ["Номенклатура", "Остаток", "Резерв", "Свободно"]
+    for w in whs:
+        top += [w, "", ""]
+        sub += ["Остаток", "Резерв", "Свободно"]
+    rows = [top, sub]
+    for it, merged in items:
+        rest = round(sum(merged.values()), 3)
+        row = ["%s, %s" % (norm(it.get("name")), it["code"]) if it.get("code") else norm(it.get("name")), rest, "", rest]
+        for w in whs:
+            q = round(merged.get(w, 0.0), 3)
+            row += [q, "", q]
+        rows.append(row)
+    return {"values": rows}
+
+
 def run(bridge, stock_id, force=False, ttk_ids=()):
     """Ищет свежий отчёт 1С в папке склада и переносит в таблицу склада. Возвращает итог (dict)."""
-    files = bridge([{"action": "list"}])[0]["files"]
-    folder = next((f["path"] for f in files if f["id"] == stock_id), None)
-    cands = [f for f in files if f["id"] != stock_id and (folder is None or f["path"] == folder)]
-    cands.sort(key=lambda f: f["modified"], reverse=True)
-    reads = bridge([{"action": "read", "id": stock_id}] + [{"action": "read", "id": f["id"]} for f in cands[:5]])
-    stock_vals, others = reads[0]["values"], reads[1:]
-    src = next(((f, r) for f, r in zip(cands, others) if is_report(r["values"])), None)
-    if not src:
-        return {"ok": True, "imported": False, "reason": "в папке склада нет отчёта 1С (таблица с колонками «Номенклатура» и «Остаток»)"}
-    f, rep = src
-    stamp = "%s|%s|v6" % (f["id"], f["modified"])  # v2 — формат со свойствами сырья
+    d1c = fetch_1c()   # основной путь: прямо из 1С
+    if d1c:
+        reads = bridge([{"action": "read", "id": stock_id}])
+        stock_vals = reads[0]["values"]
+        h = hashlib.sha256(json.dumps(d1c["items"], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+        f = {"id": "1c-odata", "modified": d1c.get("asof") or datetime.datetime.now(MSK).isoformat(), "name": "1С (прямое подключение)"}
+        rep = report_from_1c(d1c)
+        stamp = "1c|%s|v6" % h
+    else:   # запасной путь: письмо 1С → таблица в папке склада
+        files = bridge([{"action": "list"}])[0]["files"]
+        folder = next((f["path"] for f in files if f["id"] == stock_id), None)
+        cands = [f for f in files if f["id"] != stock_id and (folder is None or f["path"] == folder)]
+        cands.sort(key=lambda f: f["modified"], reverse=True)
+        reads = bridge([{"action": "read", "id": stock_id}] + [{"action": "read", "id": f["id"]} for f in cands[:5]])
+        stock_vals, others = reads[0]["values"], reads[1:]
+        src = next(((f, r) for f, r in zip(cands, others) if is_report(r["values"])), None)
+        if not src:
+            return {"ok": True, "imported": False, "reason": "в папке склада нет отчёта 1С (таблица с колонками «Номенклатура» и «Остаток»)"}
+        f, rep = src
+        stamp = "%s|%s|v6" % (f["id"], f["modified"])  # v2 — формат со свойствами сырья
     marker = str(stock_vals[1][4]).strip() if len(stock_vals) > 1 and len(stock_vals[1]) > 4 else ""
     if marker == stamp and not force and not read_links(stock_vals):
         return {"ok": True, "imported": False, "reason": "этот отчёт уже загружен", "source": f["name"]}

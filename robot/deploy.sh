@@ -11,7 +11,7 @@ write_status() {  # $1 ok(true/false) $2 шаг $3 доп. json
 import json, os, sys, datetime
 ok, step, log, extra = sys.argv[1] == "true", sys.argv[2], sys.argv[3], sys.argv[4]
 txt = open(log, encoding="utf-8", errors="replace").read()
-for k in ("YC_SA_KEY", "BRIDGE_URL", "BRIDGE_KEY", "RECIPES_PASSWORD", "TG_BOT_TOKEN"):
+for k in ("YC_SA_KEY", "BRIDGE_URL", "BRIDGE_KEY", "RECIPES_PASSWORD", "STOCK_KEY", "TG_BOT_TOKEN"):
     v = os.environ.get(k, "")
     if len(v) > 4: txt = txt.replace(v, "***")
 lines = [l for l in txt.splitlines() if "private_key" not in l and "BEGIN" not in l][-25:]
@@ -83,6 +83,7 @@ fi
 ENVS="BRIDGE_URL=$(echo "$BRIDGE_URL" | tr -d '[:space:]'),BRIDGE_KEY=$(echo "$BRIDGE_KEY" | tr -d '[:space:]'),RECIPES_PASSWORD=$RECIPES_PASSWORD"
 [ -n "${TG_BOT_TOKEN:-}" ] && ENVS="$ENVS,TG_BOT_TOKEN=$TG_BOT_TOKEN"
 [ -n "${TG_CHAT_ID:-}" ] && ENVS="$ENVS,TG_CHAT_ID=$TG_CHAT_ID"
+[ -n "${STOCK_KEY:-}" ] && ENVS="$ENVS,STOCK_KEY=$(echo "$STOCK_KEY" | tr -d '[:space:]')"
 yc serverless function version create --function-name "$NAME" --runtime python312 --entrypoint main.handler \
   --memory 256m --execution-timeout 60s --source-path robot/fn --environment "$ENVS" >/dev/null 2>>"$LOG" || fail "выкладка версии"
 
