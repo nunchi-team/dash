@@ -201,7 +201,7 @@
 #docs .dc-dates>div{min-width:0}#docs input[type=date]{min-width:0;-webkit-appearance:none;appearance:none;min-height:44px}
 #docs td:first-child{white-space:nowrap}
 #docs .dc-chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}#docs .dc-chk input{width:auto;min-height:0}
-#docs .dc-urow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:14px}#docs .dc-urow small{display:block;color:var(--color-fg-muted);font-size:12px}#docs .dc-urow .dc-btn{margin-top:0;padding:6px 10px;font-size:13px}#docs .dc-pinbox{margin-top:10px;padding:12px;border:2px solid var(--color-warn);border-radius:10px;font-size:14px}#docs .dc-pinbox b{font-size:26px;letter-spacing:3px;display:block;margin:4px 0}
+#docs .dc-urow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:14px}#docs .dc-rop{font-size:11px;background:#E3EFDF;color:#2D6A2D;padding:1px 7px;border-radius:8px;margin-left:4px;font-weight:600}#docs .dc-urow{flex-wrap:wrap}#docs .dc-urow small{display:block;color:var(--color-fg-muted);font-size:12px}#docs .dc-urow .dc-btn{margin-top:0;padding:6px 10px;font-size:13px}#docs .dc-pinbox{margin-top:10px;padding:12px;border:2px solid var(--color-warn);border-radius:10px;font-size:14px}#docs .dc-pinbox b{font-size:26px;letter-spacing:3px;display:block;margin:4px 0}
 #docs .dc-note{margin-top:6px;font-size:12.5px;color:var(--color-warn)}
 #docs .dc-orgbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#docs .dc-orgbtns .dc-btn{margin-top:0;flex:1 1 140px}
 #docs .dc-chips button.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
@@ -222,7 +222,7 @@
   var API = window.NUNCHI_API || 'https://api.nunchidrink.ru/nunchi-api/api.php';
   var LIB = window.NUNCHI_LIB || '/lib/';
   var $ = function (id) { return document.getElementById(id); };
-  var S = { admin: false, stamps: null, token: '', name: '', all: false, maxMonths: null, clients: [], client: null, org: '', unpaid: null, act: null, inv: null, fonts: null, orgs: [], actOrg: '', match: [] };
+  var S = { admin: false, rop: false, stamps: null, token: '', name: '', all: false, maxMonths: null, clients: [], client: null, org: '', unpaid: null, act: null, inv: null, fonts: null, orgs: [], actOrg: '', match: [] };
   // PIN не запоминается: при каждом открытии или обновлении страницы он вводится заново (пароль сайта запоминается отдельно)
   try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
 
@@ -261,7 +261,9 @@
   function applyView() {
     var on = !!S.token;
     document.documentElement.classList.toggle('nn-locked', !on);
-    if (on && !S.all) {
+    if (on && S.rop) {   // РОП: все списки, кроме «Нунчи боссы»
+      window.__vis = function (m) { return !/боссы|аверин|хаушабо/i.test(String(m || '')); };
+    } else if (on && !S.all) {
       var nk = function (m) { return String(m || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).sort().join(' '); };  // «Зуев Павел» = «Павел Зуев»
       var mine = {}; (S.match || []).concat([S.name]).forEach(function (m) { mine[nk(m)] = 1; });
       window.__vis = function (m) { return !!mine[nk(m)]; };
@@ -282,13 +284,13 @@
     var pin = $('dc-pin').value.trim(); if (!pin) return;
     $('dc-enter').disabled = true; setErr('dc-login-err', '');
     call('login', { pin: pin }, true).then(function (r) {
-      S.token = r.token; S.name = r.name; S.all = !!r.all; S.admin = !!r.admin; S.maxMonths = r.max_months || null; S.match = r.match || [];
+      S.token = r.token; S.name = r.name; S.all = !!r.all; S.admin = !!r.admin; S.rop = !!r.rop; S.maxMonths = r.max_months || null; S.match = r.match || [];
       $('dc-pin').value = ''; start();
     }).catch(function (e) { setErr('dc-login-err', e.message); }).then(function () { $('dc-enter').disabled = false; });
   }
   function start() {
     show('dc-login', false); show('dc-app', true); show('dc-bar', true); applyView(); loadSales();
-    $('dc-who').textContent = S.name; $('dc-role').textContent = S.admin ? 'администратор' : 'менеджер'; $('dc-ava').textContent = String(S.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); show('dc-menu', false); show('dc-client', false); show('dc-pick', true); show('dc-admin', false); show('dc-adminbar', S.admin);
+    $('dc-who').textContent = S.name; $('dc-role').textContent = S.admin ? 'администратор' : S.rop ? 'РОП' : 'менеджер'; $('dc-ava').textContent = String(S.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); show('dc-menu', false); show('dc-client', false); show('dc-pick', true); show('dc-admin', false); show('dc-adminbar', S.admin);
     S.stamps = null; call('stamp').then(function (r) { S.stamps = r.stamps || {}; }).catch(function () { S.stamps = {}; });
     var cached = null; try { cached = JSON.parse(sessionStorage.getItem('nunchi_cl') || 'null'); } catch (e) {}
     if (cached && cached.t === S.token && cached.c) { S.clients = cached.c; S.orgs = cached.o || []; prep(); renderList(); }
@@ -296,7 +298,7 @@
     setTimeout(function () { ensurePdfLib().then(getFonts).catch(function () {}); }, 800);  // PDF-модуль готовим заранее
     call('clients').then(function (r) {
       try { sessionStorage.setItem('nunchi_cl', JSON.stringify({ t: S.token, c: r.clients || [], o: r.orgs || [] })); } catch (e) {}
-      S.clients = r.clients || []; S.orgs = r.orgs || []; S.all = !!r.all; if (r.admin != null) { S.admin = !!r.admin; show('dc-adminbar', S.admin); } S.maxMonths = r.max_months || null; prep(); renderList();
+      S.clients = r.clients || []; S.orgs = r.orgs || []; S.all = !!r.all; S.rop = !!r.rop; if (r.admin != null) { S.admin = !!r.admin; show('dc-adminbar', S.admin); } S.maxMonths = r.max_months || null; prep(); renderList();
     }).catch(function (e) { if (S.clients.length) return; $('dc-list').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>'; });
   }
 
@@ -610,7 +612,7 @@
       var c = cards[i], old = c.querySelector('.ms-gs'); if (old) old.parentNode.removeChild(old);
       if (!SALES) continue;
       var nm = c.getAttribute('data-m') || '';
-      if (!S.admin && !(/боссы/i.test(nm) ? false : nkey(nm) === nkey(S.name))) continue;
+      if (!S.admin) { if (/боссы/i.test(nm)) continue; if (!S.rop && nkey(nm) !== nkey(S.name)) continue; }
       var a = cardSales(c), gh = c.querySelector('.gh'); if (!a || !gh) continue;
       var d = document.createElement('span'); d.className = 'ms-gs';
       d.title = a.orders + ' ' + plural(a.orders, 'заказ', 'заказа', 'заказов') + ' · ' + a.points + ' ' + plural(a.points, 'точка', 'точки', 'точек');
@@ -1215,8 +1217,8 @@
     aErr(''); $('dc-ulist').innerHTML = '<div class="dc-muted">Загружаю…</div>';
     call('admin_users', {}, true).then(function (r) {
       $('dc-ulist').innerHTML = r.users.slice().sort(function (a, b) { return (b.admin ? 1 : 0) - (a.admin ? 1 : 0); }).map(function (u) {
-        return '<div class="dc-urow"><div>' + esc(u.name) + (u.admin ? ' <small>администратор</small>' : '<small>в 1С: ' + esc((u.match || []).join(', ')) + (u.has_pin ? '' : ' · PIN не задан') + '</small>') + '</div><div>' +
-          (u.admin ? '' : '<button class="dc-btn" data-pin="' + esc(u.name) + '" type="button">Новый PIN</button> <button class="dc-btn" data-del="' + esc(u.name) + '" type="button">Удалить</button>') + '</div></div>';
+        return '<div class="dc-urow"><div>' + esc(u.name) + (u.admin ? ' <small>администратор</small>' : (u.rop ? ' <b class="dc-rop">РОП</b>' : '') + '<small>в 1С: ' + esc((u.match || []).join(', ')) + (u.has_pin ? '' : ' · PIN не задан') + '</small>') + '</div><div>' +
+          (u.admin ? '' : '<button class="dc-btn" data-rop="' + esc(u.name) + '" data-on="' + (u.rop ? 0 : 1) + '" type="button">' + (u.rop ? 'Снять с РОПа' : 'Назначить РОПом') + '</button> <button class="dc-btn" data-pin="' + esc(u.name) + '" type="button">Новый PIN</button> <button class="dc-btn" data-del="' + esc(u.name) + '" type="button">Удалить</button>') + '</div></div>';
       }).join('');
       $('dc-emp').innerHTML = '<option value="">— выберите сотрудника —</option>' + r.employees.map(function (e) { return '<option>' + esc(e) + '</option>'; }).join('');
       $('dc-pw-msg').textContent = r.site_pw_changed ? 'Пароль менялся ' + r.site_pw_changed.slice(0, 10).split('-').reverse().join('.') + '.' : '';
@@ -1235,6 +1237,10 @@
       .catch(function (e) { aErr(e.message); }).then(function () { $('dc-add').disabled = false; });
   };
   $('dc-ulist').onclick = function (e) {
+    var rp = e.target.closest('[data-rop]');
+    if (rp) { var rn = rp.getAttribute('data-rop'), ron = rp.getAttribute('data-on') === '1';
+      if (!confirm(ron ? 'Назначить «' + rn + '» РОПом? Он увидит всех менеджеров, клиентов и долги, кроме «Нунчи боссы».' : 'Снять «' + rn + '» с РОПа? Он снова будет видеть только своё.')) return;
+      call('admin_rop', { name: rn, on: ron ? 1 : 0 }, true).then(function () { loadAdmin(); }).catch(function (x) { aErr(x.message); }); return; }
     var p = e.target.closest('[data-pin]'), d = e.target.closest('[data-del]');
     if (p) { var n = p.getAttribute('data-pin'); if (!confirm('Выдать новый PIN для «' + n + '»? Старый перестанет работать.')) return;
       call('admin_pin', { name: n }, true).then(function (r) { pinBox(r.name, r.pin, 'Новый PIN для'); }).catch(function (x) { aErr(x.message); }); }
