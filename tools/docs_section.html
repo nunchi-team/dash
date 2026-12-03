@@ -3,7 +3,7 @@
     <button class="dc-ub" id="dc-userbtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dc-ava" id="dc-ava"></span><span class="dc-un"><b id="dc-who"></b><small id="dc-role"></small></span><span class="dc-chev">▾</span></button>
     <div class="dc-menu" id="dc-menu" hidden><button class="dc-menuitem dc-sw" id="dc-switch" type="button">Войти под другим PIN</button><button class="dc-menuitem" id="dc-exit" type="button">Выйти из аккаунта</button><button class="dc-menuitem" id="dc-forget" type="button">Забыть пароль на этом устройстве</button></div>
   </div>
-  <div class="dc-acts"><button class="dc-btn" id="dc-bill-btn" type="button">Billing</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
+  <div class="dc-acts"><button class="dc-btn" id="dc-bill-btn" type="button">Billing</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-rec-btn" type="button">Рецепты</button> <button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
 </div>
 <section class="card" id="msales" hidden>
   <h2 id="ms-h">Продажи за месяц</h2>
@@ -1231,6 +1231,14 @@
       renderUnas(r.users);
     }).catch(function (e) { $('dc-ulist').innerHTML = ''; aErr(e.message); });
   }
+  $('dc-rec-btn').onclick = function () {   // Рецепты (только администраторы): открываем сайт ТТК уже со входом
+    var w = window.open('about:blank', '_blank'), b = this; b.disabled = true;
+    callJ('recipes_open', {}).then(function (r) {
+      b.disabled = false;
+      try { if (r && r.pw) localStorage.setItem('nunchi_ttk_pw', JSON.stringify(r.pw)); } catch (e) {}
+      if (w) w.location.href = '/recipes/'; else location.href = '/recipes/';
+    }).catch(function (er) { b.disabled = false; if (w) w.close(); alert(er.message || 'Не удалось открыть рецепты'); });
+  };
   $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } if (!$('dc-bill').hidden) { blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; } show('msales', false); show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
   $('dc-admin-close').onclick = function () { show('dc-admin', false); msShow(true); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
   $('dc-emp').onchange = function () { if (this.value) $('dc-newname').value = flipName(this.value); };
