@@ -52,6 +52,9 @@ button, input { font: inherit; color: inherit; }
 .meta { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--muted); }
 .link { background: none; border: 0; padding: 0; font-weight: 700; color: var(--ink); cursor: pointer; }
 .tagline { color: var(--amber); font-weight: 600; font-size: 14px; line-height: 1.2; text-align: right; }
+.brandrow { display: flex; align-items: center; gap: 12px 20px; }
+.home { display: inline-flex; align-items: center; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.home:hover { background: var(--panel); }
 main { max-width: 1000px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left)) 64px; display: flex; flex-direction: column; gap: 20px; }
 h1 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 h2 { font-size: 18px; font-weight: 800; margin: 0; }
@@ -135,7 +138,7 @@ td.order { color: var(--bad); font-weight: 800; }
 .batch .stepper { width: 200px; } .batch .stepper input { font-size: 16px; padding: 6px; }
 .batch .lack { grid-column: 2 / -1; font-size: 13px; color: var(--bad); margin: 0; }
 .empty { border: 1.5px dashed var(--line); border-radius: 18px; padding: 28px; text-align: center; color: var(--muted); }
-@media (max-width: 640px) { .tagline { display: none; } th:nth-child(5), td:nth-child(5) { display: none; } .batch { grid-template-columns: auto 1fr; } .batch .mv { grid-column: 2; } .planbar { border-radius: 18px; } .ot th:nth-child(2), .ot td:nth-child(2), .tt.hasstock th:nth-child(2), .tt.hasstock tr:not(.grp) td:nth-child(2) { display: none; } .meta { margin-left: 0; width: 100%; justify-content: space-between; } th, td { padding: 8px 9px; } }
+@media (max-width: 640px) { .brandrow { width: 100%; justify-content: space-between; } .tagline { font-size: 15px; } th:nth-child(5), td:nth-child(5) { display: none; } .batch { grid-template-columns: auto 1fr; } .batch .mv { grid-column: 2; } .planbar { border-radius: 18px; } .ot th:nth-child(2), .ot td:nth-child(2), .tt.hasstock th:nth-child(2), .tt.hasstock tr:not(.grp) td:nth-child(2) { display: none; } .meta { margin-left: 0; width: 100%; justify-content: space-between; } th, td { padding: 8px 9px; } }
 dialog.pub { overflow: auto; border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 dialog.pub::backdrop { background: rgba(0,0,0,.45); }
 .pub form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -176,7 +179,7 @@ select.inp { appearance: auto; }
 
 <section class="login" id="login">
   <form id="loginForm">
-    <div><p class="mark">Nunchi<sup>®</sup></p><p class="tg">Тонкое искусство рецептуры</p></div>
+    <div><p class="mark">Nunchi<sup>®</sup></p><p class="tg">Тонкое искусство рецептов</p></div>
     <label for="pwd" class="sub" style="font-size:14px">Пароль</label>
     <div class="pwwrap"><input id="pwd" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Показать пароль" title="Показать пароль">👁</button></div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)"><input type="checkbox" id="remember" checked> Запомнить на этом устройстве</label>
@@ -187,14 +190,14 @@ select.inp { appearance: auto; }
 
 <div id="app" hidden>
   <header class="top"><div class="top-in">
-    <div class="brand"><span class="mark">Nunchi<sup>®</sup></span><small>the subtle art of drinks</small></div>
+    <div class="brandrow"><div class="brand"><span class="mark">Nunchi<sup>®</sup></span><small>the subtle art of drinks</small></div><span class="tagline">Тонкое искусство<br>рецептов</span></div>
     <nav class="lines" aria-label="Линейки">
       <button data-line="tonics" aria-pressed="true">Тоники</button>
       <button data-line="cordials" aria-pressed="false">Кордиалы</button>
       <button disabled title="Скоро">Лимонады</button>
       <button disabled title="Скоро">Джин</button>
     </nav>
-    <div class="meta"><span class="tagline">Тонкое искусство<br>рецептуры</span><span id="stamp"></span><button class="link" id="planBtn" hidden>План варок</button><button class="link" id="logout">Выйти</button></div>
+    <div class="meta"><a class="home" href="/">← Нунчи менеджер</a><span id="stamp"></span><button class="link" id="planBtn" hidden>План варок</button><button class="link" id="logout">Выйти</button></div>
   </div></header>
   <main>
     <section id="list">
