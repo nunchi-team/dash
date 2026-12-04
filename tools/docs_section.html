@@ -363,7 +363,7 @@
         return '<th class="' + c[2] + '" data-k="' + c[0] + '">' + c[1] + (BLS.k === c[0] ? (BLS.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>';
       }).join('') + '<th></th></tr></thead><tbody>';
       rows.forEach(function (d) {
-        h += '<tr class="' + (d.active ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
+        h += '<tr class="' + (d.active || !BL.admin ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
           '<td class="n">' + d.days + '</td><td>' + (d.last ? dmy(d.last) : '—') + '</td><td title="' + ttl[d.status] + '">' + dot[d.status] + '</td><td class="nw">' + esc(shortName(d.manager)) + '</td>' +
           '<td>' + (d.status !== 'linked' ? '<button class="dc-btn bl-link" type="button" data-id="' + d.id + '" title="Скопировать ссылку для клиента">🔗 Ссылка</button>' : '') + '</td></tr>';
       });
@@ -371,7 +371,7 @@
     } else {
       rows.forEach(function (d) {
         var last = d.last ? dmy(d.last) : '—';
-        h += '<div class="bl-r' + (d.active ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm bl-cr">' + (BL.admin && BL.native ? '<input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '>' : '') + '<span>' + esc(d.company) + '</span></span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
+        h += '<div class="bl-r' + (d.active || !BL.admin ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm bl-cr">' + (BL.admin && BL.native ? '<input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '>' : '') + '<span>' + esc(d.company) + '</span></span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
           '<div class="bl-s">ООО ' + rub(d.ooo) + ' · ИП ' + rub(d.ip) + ' · просрочка ' + d.days + ' дн.</div>' +
           '<div class="bl-s">' + (d.manager ? esc(shortName(d.manager)) + ' · ' : '') + 'посл. рассылка ' + last + '</div>' +
           (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') +
