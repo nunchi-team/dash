@@ -1,12 +1,12 @@
 {
- "checked": "04.12.2026 18:32",
+ "checked": "04.12.2026 19:51",
  "ok": true,
  "changed": true,
  "stock_import": {
   "ok": true,
   "imported": true,
-  "source": "Остатки 1С — из почты",
-  "items": 154,
+  "source": "1С (прямое подключение)",
+  "items": 159,
   "with_alias": 58,
   "warehouses": [
    "Основной склад",
@@ -18,7 +18,7 @@
   "tonics": 6,
   "cordials": 5
  },
- "stock": 209,
+ "stock": 214,
  "errors": [],
- "updated": "04.12.2026 18:33"
+ "updated": "04.12.2026 19:51"
 }
