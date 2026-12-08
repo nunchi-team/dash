@@ -2,7 +2,7 @@
  "ok": true,
  "step": "готово",
  "target": "index.html",
- "orders_read": 7879,
+ "orders_read": 7880,
  "clients_in_1c": 1298,
  "contract_clients_excluded": 0,
  "last_week": {
@@ -17,7 +17,7 @@
   "lost": "1",
   "active": "168",
   "active_ly": "168",
-  "at_risk": "42",
+  "at_risk": "41",
   "partial": "1"
  },
  "months": [
@@ -104,7 +104,7 @@
  },
  "lists": {
   "active": 168,
-  "risk": 42,
+  "risk": 41,
   "lost": 1,
   "came": 3
  },
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "08.12.2026 12:58"
+ "at": "08.12.2026 16:00"
 }
