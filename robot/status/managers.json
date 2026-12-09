@@ -2,7 +2,7 @@
  "ok": true,
  "step": "готово",
  "target": "index.html",
- "orders_read": 7890,
+ "orders_read": 7892,
  "clients_in_1c": 1299,
  "contract_clients_excluded": 0,
  "last_week": {
@@ -15,7 +15,7 @@
   "new": "0",
   "returned": "3",
   "lost": "3",
-  "active": "166",
+  "active": "167",
   "active_ly": "165",
   "at_risk": "37",
   "partial": "1"
@@ -83,7 +83,7 @@
   },
   {
    "month": "11",
-   "pts26": "112",
+   "pts26": "113",
    "pts25": "106",
    "partial": "0"
   },
@@ -96,20 +96,20 @@
  ],
  "points_year": 390,
  "priorities": {
-  "Срочно": 86,
+  "Срочно": 87,
   "Высокий": 151,
   "Средний": 37,
-  "Низкий": 69,
+  "Низкий": 68,
   "Заказывает": 47
  },
  "lists": {
-  "active": 166,
+  "active": 167,
   "risk": 37,
   "lost": 3,
   "came": 3
  },
  "cordial_items": 16,
- "cordial_lines": 8322,
+ "cordial_lines": 8324,
  "cordial_clients": 272,
  "cordial_names": [
   "Кордиал \"Ананас-Роза-Клубника\" 750 мл",
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "09.12.2026 16:16"
+ "at": "09.12.2026 19:32"
 }
