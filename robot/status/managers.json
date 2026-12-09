@@ -2,7 +2,7 @@
  "ok": true,
  "step": "готово",
  "target": "index.html",
- "orders_read": 7892,
+ "orders_read": 7898,
  "clients_in_1c": 1299,
  "contract_clients_excluded": 0,
  "last_week": {
@@ -109,7 +109,7 @@
   "came": 3
  },
  "cordial_items": 16,
- "cordial_lines": 8324,
+ "cordial_lines": 8331,
  "cordial_clients": 272,
  "cordial_names": [
   "Кордиал \"Ананас-Роза-Клубника\" 750 мл",
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "09.12.2026 19:32"
+ "at": "09.12.2026 21:50"
 }
