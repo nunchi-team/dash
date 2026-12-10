@@ -1,12 +1,18 @@
 {
- "checked": "10.12.2026 16:08",
+ "checked": "10.12.2026 16:16",
  "ok": true,
  "changed": false,
  "stock_import": {
   "ok": true,
-  "imported": false,
-  "reason": "этот отчёт уже загружен",
-  "source": "1С (прямое подключение)"
+  "imported": true,
+  "source": "1С (прямое подключение)",
+  "items": 160,
+  "with_alias": 58,
+  "warehouses": [
+   "Основной склад",
+   "Тихвин (Склад Юг)"
+  ],
+  "unlinked": 3
  },
  "lines": {
   "tonics": 6,
