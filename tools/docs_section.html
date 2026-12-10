@@ -360,17 +360,21 @@
       blRender();
     }).catch(function (e) { $('bl-list').innerHTML = ''; setErr('bl-err', e.message); });
   }
-  function blCopy(btn, id) {
-    var url = blUrl(id), done = function () { var t = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = t; }, 2000); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { blFallback(url); done(); });
-    else { blFallback(url); done(); }
+  function blCopy(btn, id, act) {   // каждая ссылка новая и одноразовая (7 суток); прежняя неиспользованная ссылка этого клиента перестаёт работать
+    var t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Готовлю…';
+    var done = function () { btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = t0; btn.disabled = false; }, 2000); };
+    callJ(act || 'bill_link', { id: Number(id) }).then(function (r) {
+      var url = r.url;
+      var shown = function () { btn.textContent = t0; btn.disabled = false; var m = $('bl-pmsg') || $('bl-err'); if (m) { m.innerHTML = '<div class="bl-ok">Ссылка (одноразовая, 7 суток):<br><span class="bl-u">' + esc(url) + '</span></div>'; } else window.prompt('Ссылка для клиента (одноразовая, 7 суток):', url); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, shown);
+      else { try { blFallback(url); done(); } catch (e) { shown(); } }
+    }).catch(function (er) { btn.textContent = t0; btn.disabled = false; setErr('bl-err', er.message); });
   }
   function blFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); }
   var BLS = { k: 'total', dir: -1 };
   var BLMQ = window.matchMedia ? window.matchMedia('(min-width:800px)') : { matches: false };
   if (BLMQ.addEventListener) BLMQ.addEventListener('change', function () { if (!$('dc-bill').hidden) blRender(); });
   function blVal(d, k) { return k === 'name' ? d.company : k === 'manager' ? d.manager : k === 'status' ? { linked: 2, blocked: 1, none: 0 }[d.status] : k === 'last' ? d.last : d[k]; }
-  function blUrl(id) { return (BL.linkBase || 'https://t.me/nunchisales_bot?start=') + id; }
   function blRender() {
     var wide = BLMQ.matches, q = $('bl-q').value.trim().toLowerCase().replace(/ё/g, 'е');
     $('bl-sort').hidden = wide;
@@ -389,7 +393,7 @@
         return '<th class="' + c[2] + '" data-k="' + c[0] + '">' + c[1] + (BLS.k === c[0] ? (BLS.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>';
       }).join('') + '<th></th></tr></thead><tbody>';
       rows.forEach(function (d) {
-        h += '<tr class="' + (d.active || !BL.admin ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
+        h += '<tr class="' + (d.active || !BL.admin ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
           '<td class="n">' + d.days + '</td><td>' + (d.last ? dmy(d.last) : '—') + '</td><td title="' + ttl[d.status] + '">' + dot[d.status] + '</td><td class="nw">' + esc(shortName(d.manager)) + '</td>' +
           '<td>' + (d.status !== 'linked' ? '<button class="dc-btn bl-link" type="button" data-id="' + d.id + '" title="Скопировать ссылку для клиента">🔗 Ссылка</button>' : '') + '</td></tr>';
       });
@@ -400,7 +404,6 @@
         h += '<div class="bl-r' + (d.active || !BL.admin ? '' : ' bl-x') + '"><div class="bl-h"><span class="bl-nm bl-cr">' + (BL.admin && BL.native ? '<input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '>' : '') + '<span>' + esc(d.company) + '</span></span><span class="bl-sum">' + rub(d.total) + '</span></div>' +
           '<div class="bl-s">ООО ' + rub(d.ooo) + ' · ИП ' + rub(d.ip) + ' · просрочка ' + d.days + ' дн.</div>' +
           '<div class="bl-s">' + (d.manager ? esc(shortName(d.manager)) + ' · ' : '') + 'посл. рассылка ' + last + '</div>' +
-          (d.status !== 'linked' ? '<div class="bl-u">' + blUrl(d.id).replace('https://', '') + '</div>' : '') +
           '<div class="bl-f"><span title="' + ttl[d.status] + '">' + dot[d.status] + ' ' + ttl[d.status] + '</span>' +
           (d.status !== 'linked' ? '<button class="dc-btn dc-main bl-link" type="button" data-id="' + d.id + '">🔗 Скопировать ссылку</button>' : '<span>✅</span>') + '</div></div>';
       });
@@ -563,7 +566,7 @@
       '<div><label>Telegram</label><input class="mg-tg" value="' + esc(m.telegram) + '" placeholder="@имя"></div>' +
       '<div><label>Руководитель (РОП)</label><select class="mg-head"' + (m.is_head ? ' disabled' : '') + '><option value="0">Нет</option>' + heads.map(function (h) { return '<option value="' + h.id + '"' + (h.id === m.head_id ? ' selected' : '') + '>' + esc(h.name) + '</option>'; }).join('') + '</select></div>' +
       '<div><label><input type="checkbox" class="bl-ck mg-ishead"' + (m.is_head ? ' checked' : '') + '> сам РОП</label></div>' +
-      '<div class="bl-mb"><button class="dc-btn dc-main mg-save" type="button">Сохранить</button>' + (m.id ? '<button class="dc-btn bl-rm mg-del" type="button">Удалить</button>' : '') + '</div></div>';
+      '<div class="bl-mb"><button class="dc-btn dc-main mg-save" type="button">Сохранить</button>' + (m.id ? '<button class="dc-btn mg-link" type="button">' + (m.tg_bound ? '✅ Telegram привязан · новая ссылка' : '🔗 Ссылка для бота (/debt)') + '</button><button class="dc-btn bl-rm mg-del" type="button">Удалить</button>' : '') + '</div></div>';
   }
   function pManagers(box) {
     box.innerHTML = '<h4>Менеджеры и РОПы</h4><div class="dc-muted">Контакты попадают в сообщение клиенту ({manager_phone}, {manager_tg}). РОП видит долги своих подчинённых. Telegram менеджера нужен ещё и для команды /debt в боте.</div>' +
@@ -574,6 +577,8 @@
     if (row && t.classList.contains('mg-save')) {
       var id = Number(row.getAttribute('data-id')), body = { id: id, name: row.querySelector('.mg-name').value, phone: row.querySelector('.mg-phone').value, telegram: row.querySelector('.mg-tg').value, is_head: row.querySelector('.mg-ishead').checked, head_id: Number(row.querySelector('.mg-head').value) };
       callJ('bill_manager', body).then(function () { return loadBill(); }).then(function () { blMsg('Сохранено', true); }).catch(function (er) { blMsg(esc(er.message), false); });
+    } else if (row && t.classList.contains('mg-link')) {
+      blCopy(t, row.getAttribute('data-id'), 'bill_mgr_link');
     } else if (row && t.classList.contains('mg-del')) {
       if (!confirm('Удалить менеджера? Его клиенты останутся без менеджера.')) return;
       callJ('bill_manager_del', { id: Number(row.getAttribute('data-id')) }).then(loadBill).catch(function (er) { blMsg(esc(er.message), false); });
@@ -596,17 +601,21 @@
     var rows = CL.filter(function (d) { return !q || (d.company + ' ' + d.manager).toLowerCase().replace(/ё/g, 'е').indexOf(q) >= 0; });
     $('cl-list').innerHTML = rows.map(function (d) {
       return '<div class="bl-r"><div class="bl-h"><span class="bl-nm">' + dot[d.status] + ' ' + esc(d.company) + '</span><span class="bl-s">' + (d.total > 0 ? rub(d.total) : 'без долга') + '</span></div><div class="bl-s">' + esc(shortName(d.manager) || '—') + '</div>' +
-        '<div class="bl-f"><span>' + (d.status === 'linked' ? 'привязан' : d.status === 'blocked' ? 'заблокировал бота' : '<span class="bl-u">' + esc(blUrl(d.id).replace('https://', '')) + '</span>') + '</span><span>' +
+        '<div class="bl-f"><span>' + (d.status === 'linked' ? 'привязан' : d.status === 'blocked' ? 'заблокировал бота' : 'ещё не привязан') + '</span><span>' +
         (d.status !== 'linked' ? '<button class="dc-btn cl-copy" data-id="' + d.id + '" type="button">🔗 Ссылка</button> ' : '') + '<button class="dc-btn bl-rm cl-del" data-id="' + d.id + '" type="button">Удалить</button></span></div></div>';
     }).join('') || '<div class="dc-muted">Никого нет.</div>';
   }
   function blCsv() {
-    var lines = ['Компания;Менеджер;Ссылка для привязки'];
-    CL.filter(function (d) { return d.status === 'none'; }).forEach(function (d) { lines.push('"' + d.company.replace(/"/g, '""') + '";"' + (d.manager || '').replace(/"/g, '""') + '";' + blUrl(d.id)); });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'nunchi_links.csv';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    var rows = CL.filter(function (d) { return d.status === 'none'; });
+    if (!rows.length) { blMsg('Все клиенты уже привязаны.', true); return; }
+    callJ('bill_links', { ids: rows.map(function (d) { return d.id; }) }).then(function (r) {
+      var lines = ['Компания;Менеджер;Ссылка для привязки (одноразовая, 7 суток)'];
+      rows.forEach(function (d) { var u = (r.links || {})[d.id]; if (u) lines.push('"' + d.company.replace(/"/g, '""') + '";"' + (d.manager || '').replace(/"/g, '""') + '";' + u); });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'nunchi_links.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }).catch(function (er) { blMsg(esc(er.message), false); });
   }
-  var LOGN = { upload_excel: 'Загрузка Excel', toggle_active: 'Галочка', delete_debtor: 'Удаление клиента', send_notifications: 'Рассылка', broadcast: 'Сообщение всем', update_template: 'Шаблон', update_manager: 'Менеджер', delete_manager: 'Удаление менеджера', client_bind: 'Клиент привязал Telegram', manager_login: 'Вход менеджера (старый биллинг)' };
+  var LOGN = { upload_excel: 'Загрузка Excel', toggle_active: 'Галочка', delete_debtor: 'Удаление клиента', send_notifications: 'Рассылка', broadcast: 'Сообщение всем', update_template: 'Шаблон', update_manager: 'Менеджер', delete_manager: 'Удаление менеджера', client_bind: 'Клиент привязал Telegram', new_link: 'Выдана ссылка', manager_bind: 'Менеджер привязал Telegram ID', manager_login: 'Вход менеджера (старый биллинг)' };
   function pLog(box) {
     box.innerHTML = '<h4>История действий</h4><div id="bl-lg"><div class="dc-muted">Загружаю…</div></div><div id="bl-pmsg"></div>';
     callJ('bill_log', {}).then(function (r) {
