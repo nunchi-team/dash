@@ -52,6 +52,7 @@ body { background: var(--color-bg); color: var(--color-fg); font-family: var(--f
 #dash-root .mb .cd.n { color: #B4351F; font-weight: 600; }
 #dash-root .mb .cd.o { color: #B07A12; }
 #dash-root .mb .cd.y { color: #2E7D4F; }
+#dash-root .mb .dbt { color: #B4351F; font-weight: 700; white-space: nowrap; }
 #dash-root .mb button.chip.nocb { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); margin: 4px 0 8px; }
 #dash-root .mb button.chip.nocb[aria-pressed="true"] { background: #B4351F; color: #fff; border-color: #B4351F; }
 #dash-root .mb .mgr li .m { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -434,6 +435,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
       mk('s', 'Из всей базы ' + yr + ': ' + Math.round(100 * ay / (all.length || 1)) + '% (' + nf0.format(ay) + ' из ' + nf0.format(all.length) + ') · список ▾'));
   });
   document.getElementById('kb-cord').addEventListener('click', () => { if (bl === 'active' && window.__blNoc) { setBl(''); } else { setBl('active'); window.__blNoc = true; dash.draw('baselist'); } document.getElementById('kb-cord').setAttribute('aria-pressed', String(bl === 'active' && !!window.__blNoc)); });
+  const debtSpan = (name) => { const d = window.__debtOf ? window.__debtOf(name) : null; if (!d) return null; const x = document.createElement('span'); x.className = 'dbt'; x.textContent = ' · долг ' + nf0.format(Math.round(d.total)) + ' ₽' + (d.days > 0 ? ' · просрочка ' + nf0.format(d.days) + ' дн.' : ''); return x; };
   dash.draw('baselist', (el) => {
     el.replaceChildren(); if (!bl) return;
     let items;
@@ -467,7 +469,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
       const ul = document.createElement('ul');
       list.forEach((r) => { const li = document.createElement('li'); const t = document.createElement('span'); t.textContent = r.client;
         const mt = document.createElement('span'); mt.className = 'm'; mt.textContent = r.meta;
-        if (r.cordial) { const cs = document.createElement('span'); cs.className = 'cd ' + (r.cordial === 'Да' ? 'y' : r.cordial === 'Раньше' ? 'o' : 'n'); cs.textContent = r.cordial === 'Да' ? ' · берёт кордиал' : r.cordial === 'Раньше' ? ' · брала кордиал раньше' : ' · без кордиала'; mt.append(cs); }
+        if (r.cordial) { const cs = document.createElement('span'); cs.className = 'cd ' + (r.cordial === 'Да' ? 'y' : r.cordial === 'Раньше' ? 'o' : 'n'); cs.textContent = r.cordial === 'Да' ? ' · берёт кордиал' : r.cordial === 'Раньше' ? ' · брала кордиал раньше' : ' · без кордиала'; mt.append(cs); } { const ds = debtSpan(r.client); if (ds) mt.append(ds); }
         li.append(t, mt); ul.appendChild(li); });
       gb.appendChild(ul);
     });
@@ -518,7 +520,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
           const li = document.createElement('li'); const top = document.createElement('span'); top.textContent = r.client;
           const meta = document.createElement('span'); meta.className = 'm';
           meta.textContent = 'последний заказ: ' + r.last_label + ' · заказывала ' + nf0.format(num(r.months_all)) + ' мес.';
-          if (r.cordial) { const cs = document.createElement('span'); cs.className = 'cd ' + (r.cordial === 'Да' ? 'y' : r.cordial === 'Раньше' ? 'o' : 'n'); cs.textContent = r.cordial === 'Да' ? ' · берёт кордиал' : r.cordial === 'Раньше' ? ' · брала кордиал раньше' : ' · без кордиала'; meta.append(cs); }
+          if (r.cordial) { const cs = document.createElement('span'); cs.className = 'cd ' + (r.cordial === 'Да' ? 'y' : r.cordial === 'Раньше' ? 'o' : 'n'); cs.textContent = r.cordial === 'Да' ? ' · берёт кордиал' : r.cordial === 'Раньше' ? ' · брала кордиал раньше' : ' · без кордиала'; meta.append(cs); } { const ds = debtSpan(r.client); if (ds) meta.append(ds); }
           li.append(top, meta); ul.appendChild(li);
         });
         inner.append(ul, foldBtn('Свернуть', '', el, g.m));

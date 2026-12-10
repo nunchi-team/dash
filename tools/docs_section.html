@@ -278,9 +278,36 @@
     } else window.__vis = null;
     if (window.dash) { try { dash.draw('mgrlist'); dash.draw('baselist'); dash.draw('cordtile'); } catch (e) {} }
   }
+  // ---------- долг напротив точки в списках ----------
+  // Данные из Billing (сервер сам отдаёт менеджеру только его долги). Сравниваем названия без «ООО/ИП», кавычек и порядка слов.
+  window.__debtOf = null;
+  function debtWords(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').split(' ').filter(function (x) { return x && !/^(ооо|ип|ао|зао|пао|оао|нко)$/.test(x); }); }
+  function debtRaw(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim(); }
+  function debtKey(s) { return debtWords(s).sort().join(' '); }
+  function loadDebts() {
+    window.__debtOf = null;
+    call('billing').then(function (r) {
+      var map = {}, list = [];
+      (r.debtors || []).forEach(function (d) {
+        if (!(d.total > 0)) return;
+        var k = debtKey(d.company); if (!k) return;
+        if (map[k]) { map[k].total += d.total; map[k].days = Math.max(map[k].days, d.days || 0); }
+        else { map[k] = { total: d.total, days: d.days || 0 }; list.push({ k: k, o: debtRaw(d.company) }); }
+      });
+      if (!list.length) return;
+      window.__debtOf = function (name) {
+        var w = debtWords(name), k = w.slice().sort().join(' ');
+        if (map[k]) return map[k];
+        // в списке точек после названия юрлица может стоять вывеска («… ООО Озон»): берём долг, если название долга — начало названия точки и такой долг один
+        var o = debtRaw(name), hit = list.filter(function (x) { return o.indexOf(x.o + ' ') === 0; });
+        return hit.length === 1 ? map[hit[0].k] : null;
+      };
+      if (window.dash) { try { dash.draw('mgrlist'); dash.draw('baselist'); } catch (e) {} }
+    }).catch(function () {});
+  }
   window.addEventListener('load', applyView);
   function logout(keepMsg) {
-    MEMO = {}; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
+    MEMO = {}; window.__debtOf = null; S.token = ''; try { sessionStorage.removeItem('nunchi_docs'); sessionStorage.removeItem('nunchi_cl'); } catch (e) {}
     // «Выйти из аккаунта» сбрасывает только PIN (пароль сайта остаётся в браузере); «Забыть пароль на этом устройстве» — и пароль сайта тоже (для чужого компьютера)
     if (keepMsg === 'forget') { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }
     if (!keepMsg) { applyView(); location.reload(); return; }
@@ -297,7 +324,7 @@
     }).catch(function (e) { setErr('dc-login-err', e.message); }).then(function () { $('dc-enter').disabled = false; });
   }
   function start() {
-    show('dc-login', false); show('dc-app', true); show('dc-bar', true); applyView(); loadSales();
+    show('dc-login', false); show('dc-app', true); show('dc-bar', true); applyView(); loadSales(); loadDebts();
     $('dc-who').textContent = S.name; $('dc-role').textContent = S.admin ? 'администратор' : S.rop ? 'РОП' : 'менеджер'; $('dc-ava').textContent = String(S.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); show('dc-menu', false); show('dc-client', false); show('dc-pick', true); show('dc-admin', false); show('dc-adminbar', S.admin);
     S.stamps = null; call('stamp').then(function (r) { S.stamps = r.stamps || {}; }).catch(function () { S.stamps = {}; });
     var cached = null; try { cached = JSON.parse(sessionStorage.getItem('nunchi_cl') || 'null'); } catch (e) {}
