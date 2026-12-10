@@ -370,8 +370,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
   }
   dash.draw('wkmonth', (el) => {
     const all = weekRows(); if (!all) { el.replaceChildren(); el.textContent = '—'; return; }
-    const lastM = all[all.length - 1].w.slice(0, 7);
-    const rows = all.filter((r) => r.w.slice(0, 7) === lastM);
+    const rows = all.slice(-5);  // последние 5 недель (не зависит от начала календарного месяца)
     columns(el, rows.map((r) => ({ key: r.w, a: r.pts, b: r.ptsly, l1: dmy(r.w) + '–', l2: dmy(r.end), partial: false })), { twoLine: true, aria: 'Сколько точек заказывали по неделям последнего месяца, 2026 и 2025' });
   });
   dash.draw('months', (el) => {
