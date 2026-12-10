@@ -1,11 +1,13 @@
 {
- "ok": false,
- "step": "публичный доступ к функции",
- "at": "04.12.2026 12:02",
+ "ok": true,
+ "step": "готово",
+ "at": "10.12.2026 16:08",
  "log": [
   "",
-  "Use x-client-trace-id for investigation of issues in cloud support",
-  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-04T09-01-55.373-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
+  "gRPC status details:",
+  "- '@type': type.googleapis.com/google.rpc.RequestInfo",
+  "  request_id: 8c228441-8215-41fc-b3d6-22b05ac79e9f",
+  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-10T13-07-51.825-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
   "Traceback (most recent call last):",
   "  File \"<string>\", line 1, in <module>",
   "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py\", line 293, in load",
@@ -21,12 +23,22 @@
   "    raise JSONDecodeError(\"Expecting value\", s, err.value) from None",
   "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
   "YC_FOLDER_ID не похож на ID каталога, использую b1g6vsokqeducjk9l8vl",
-  "ERROR: execute command: run command: failed to find Function with name \"nunchi-robot\" in the folder \"b1g6vsokqeducjk9l8vl\": rpc error: code = Unauthenticated desc = iam Token create failed: authentication error: x-request-id = 673d97e1-a720-4495-ae59-ef3496664f52 x-client-trace-id = cfdd4743-0384-44ac-a87b-75e2ce1360ae rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 84.201.181.26:443: i/o timeout\"",
-  "",
-  "",
-  "x-client-trace-id: cfdd4743-0384-44ac-a87b-75e2ce1360ae",
-  "",
-  "Use x-client-trace-id for investigation of issues in cloud support",
-  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-04T09-02-19.978-yc_serverless_function_allow-unauthenticated-invoke_nunchi-robot.txt"
- ]
+  "...1s...done (3s)",
+  "...1s...done (3s)",
+  "health: {\"ok\": true, \"bot\": true, \"lines\": {\"tonics\": 6, \"cordials\": 5}, \"stock\": 215, \"errors\": [], \"updated\": \"10.12.2026 16:08\"}",
+  "как браузер: 200 7.239293s 98267b; CORS: Access-Control-Allow-Origin: *; botReady: True",
+  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"FAIL <urlopen error timed out> 10.0s\", \"https://ya.ru\": \"ok 0.1s\", \"https://script.google.com\": \"ok 1.9s\"}}"
+ ],
+ "url": "https://functions.yandexcloud.net/d4emu18dclf7ij3lgve1",
+ "health": {
+  "ok": true,
+  "bot": true,
+  "lines": {
+   "tonics": 6,
+   "cordials": 5
+  },
+  "stock": 215,
+  "errors": [],
+  "updated": "10.12.2026 16:08"
+ }
 }
