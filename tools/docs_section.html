@@ -69,7 +69,7 @@
     </div>
 
     <div id="dc-pick">
-      <input id="dc-q" type="search" placeholder="Найти клиента: название или ИНН" autocomplete="off">
+      <input id="dc-q" type="search" placeholder="Найти клиента: название, ресторан или ИНН" autocomplete="off">
       <div class="dc-muted" id="dc-count"></div>
       <div id="dc-list"></div>
     </div>
@@ -718,12 +718,12 @@
   function renderList() {
     var q = $('dc-q').value.trim().toLowerCase().replace(/ё/g, 'е'), qd = q.replace(/\D/g, '');
     if (!q) { $('dc-count').textContent = 'Клиентов в списке: ' + S.clients.length + '. Начните вводить название (или ИНН) — список появится сразу.'; $('dc-list').innerHTML = ''; return; }
-    var r1 = [], r2 = [], r3 = [];
+    var r1 = [], r2 = [], r3 = [], qw = q.split(/\s+/).filter(Boolean);
     S.clients.forEach(function (c) {
       var n = c._n || (c._n = c.name.toLowerCase().replace(/ё/g, 'е'));
       if (n.indexOf(q) === 0) r1.push(c);
       else if (n.indexOf(' ' + q) >= 0 || n.indexOf('"' + q) >= 0 || n.indexOf('«' + q) >= 0) r2.push(c);
-      else if ((q.length >= 3 && n.indexOf(q) >= 0) || (qd.length >= 3 && String(c.inn).indexOf(qd) >= 0)) r3.push(c);
+      else if ((q.length >= 3 && (n.indexOf(q) >= 0 || qw.every(function (w) { return n.indexOf(w) >= 0; }))) || (qd.length >= 3 && String(c.inn).indexOf(qd) >= 0)) r3.push(c);
     });
     var f = r1.concat(r2, r3), shown = f.slice(0, 30);
     $('dc-count').textContent = f.length ? 'Найдено: ' + f.length + (f.length > shown.length ? ' (показаны первые ' + shown.length + ', допишите ещё букву)' : '') : 'Ничего не найдено';
