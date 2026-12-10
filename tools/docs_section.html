@@ -254,7 +254,7 @@
     if (S.token && action !== 'login') all.t = S.token;
     for (var k in all) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(all[k]));
     var p = post && typeof post === 'object' ? fetch(API + '?' + q.join('&'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(post) })
-          : post ? fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q.join('&') })
+          : post ? fetch(API, { method: 'POST', headers: (function () { var h = { 'Content-Type': 'application/x-www-form-urlencoded' }; if (action === 'login' && window.NUNCHI_SK) h['X-Site-Key'] = window.NUNCHI_SK; return h; })(), body: q.join('&') })
                  : fetch(API + '?' + q.join('&'));
     return p.then(function (r) { return r.json().catch(function () { return { error: 'Сервер ответил непонятно' }; }).then(function (j) { j._status = r.status; return j; }); })
       .then(function (j) {

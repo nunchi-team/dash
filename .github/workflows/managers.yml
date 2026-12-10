@@ -28,6 +28,7 @@ jobs:
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          SITE_KEY: ${{ secrets.SITE_KEY }}
           TARGET: index.html
         run: python3 tools/build_managers.py
       - name: Разведка полей 1С (по запросу, зашифровано)

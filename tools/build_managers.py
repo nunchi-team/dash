@@ -364,6 +364,9 @@ def main():
         if not site:
             raise RuntimeError('нет пароля сайта (секрет SITE_PASSWORD или пароль, заданный на сайте)')
         html = build_html(data, {})
+        sk = os.environ.get('SITE_KEY', '').strip()   # ключ входа: лежит внутри зашифрованной страницы, без пароля сайта его не достать
+        if sk:
+            html = html.replace('<div id="dash-root">', '<script>window.NUNCHI_SK=' + json.dumps(sk) + ';</script><div id="dash-root">', 1)
         path = os.path.join(ROOT, TARGET)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         hp = os.path.join(ROOT, 'robot', 'status', 'page.sha256')

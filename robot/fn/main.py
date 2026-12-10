@@ -199,9 +199,19 @@ def add_recipe(line, rec, sheet_id=None, stock_id=None):
     return dict(name=name, items=len(items), newRef=len(new_ref), ops=len(ops), notation=cardgen.NOTATION["v"], probe=_probe.get("last"))
 
 
+_pw_fails = []   # времена неверных паролей: замедляет подбор (после 20 ошибок за 5 минут пароль не проверяется)
+
+
 def check_pw(pw):
+    now = time.time()
+    _pw_fails[:] = [t for t in _pw_fails if t > now - 300]
+    if len(_pw_fails) >= 20:
+        return False
     want = os.environ.get("RECIPES_PASSWORD", "")
-    return bool(want) and hmac.compare_digest(str(pw or "").encode(), want.encode())
+    ok = bool(want) and hmac.compare_digest(str(pw or "").encode(), want.encode())
+    if not ok:
+        _pw_fails.append(now)
+    return ok
 
 
 def reply(code, obj):
