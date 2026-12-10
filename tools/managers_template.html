@@ -46,13 +46,14 @@ body { background: var(--color-bg); color: var(--color-fg); font-family: var(--f
 #dash-root .mb .mgr .nm { font-weight: var(--cds-font-weight-medium); }
 #dash-root .mb .mgr .cnt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 #dash-root .mb .mgr .cnt b { color: var(--color-bad); font-weight: 600; }
-#dash-root .mb .mgr ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-#dash-root .mb .mgr li { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-body); }
+#dash-root .mb .mgr ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+#dash-root .mb .mgr li { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-body); padding: 9px 0; border-bottom: 1px solid var(--color-border-line); }
+#dash-root .mb .mgr li:last-child, #dash-root .mb .blist li:last-child { border-bottom: 0; }
 #dash-root .mb .cinfo { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0 10px; }
 #dash-root .mb .cd.n { color: #B4351F; font-weight: 600; }
 #dash-root .mb .cd.o { color: #B07A12; }
 #dash-root .mb .cd.y { color: #2E7D4F; }
-#dash-root .mb .dbt { color: #B4351F; font-weight: 700; white-space: nowrap; }
+#dash-root .mb .dbt { display: block; color: #B4351F; font-weight: 700; margin-top: 1px; }
 #dash-root .mb button.chip.nocb, #dash-root .mb .mgr button.chip.nocb { background: var(--color-panel); color: var(--color-fg); border: 2px solid var(--color-fg-muted); font-size: 13px; font-weight: 600; padding: 6px 14px; cursor: pointer; margin: 6px 0 10px; }
 #dash-root .mb button.chip.nocb[aria-pressed="true"], #dash-root .mb .mgr button.chip.nocb[aria-pressed="true"] { background: #B4351F; color: #fff; border-color: #B4351F; }
 #dash-root .mb .mgr li .m { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -111,8 +112,8 @@ body { background: var(--color-bg); color: var(--color-fg); font-family: var(--f
 #dash-root .mb .blist { display: flex; flex-direction: column; gap: 4px; }
 #dash-root .mb .blist h3 { font-size: var(--cds-font-size-caption); margin: 10px 0 2px; color: var(--color-fg-muted); }
 #dash-root .mb .blist .ttl { font-weight: var(--cds-font-weight-medium); }
-#dash-root .mb .blist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-#dash-root .mb .blist li { display: flex; flex-direction: column; gap: 2px; }
+#dash-root .mb .blist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+#dash-root .mb .blist li { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--color-border-line); }
 #dash-root .mb .blist li .m { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 #dash-root .mb .blist button.fold { font: inherit; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); width: 100%; padding: 10px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; margin-top: 6px; }
 #dash-root .mb .grp { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; margin-top: 10px; background: var(--color-panel); }
@@ -435,7 +436,7 @@ window.__D = {"weekly":[{"week":"2025-12-29","week_end":"2026-01-04","orders":"2
       mk('s', 'Из всей базы ' + yr + ': ' + Math.round(100 * ay / (all.length || 1)) + '% (' + nf0.format(ay) + ' из ' + nf0.format(all.length) + ') · список ▾'));
   });
   document.getElementById('kb-cord').addEventListener('click', () => { if (bl === 'active' && window.__blNoc) { setBl(''); } else { setBl('active'); window.__blNoc = true; dash.draw('baselist'); } document.getElementById('kb-cord').setAttribute('aria-pressed', String(bl === 'active' && !!window.__blNoc)); });
-  const debtSpan = (name) => { const d = window.__debtOf ? window.__debtOf(name) : null; if (!d) return null; const x = document.createElement('span'); x.className = 'dbt'; x.textContent = ' · долг ' + nf0.format(Math.round(d.total)) + ' ₽' + (d.days > 0 ? ' · просрочка ' + nf0.format(d.days) + ' дн.' : ''); return x; };
+  const debtSpan = (name) => { const d = window.__debtOf ? window.__debtOf(name) : null; if (!d) return null; const x = document.createElement('span'); x.className = 'dbt'; x.textContent = 'Долг ' + nf0.format(Math.round(d.total)) + ' ₽' + (d.days > 0 ? ' · просрочка ' + nf0.format(d.days) + ' дн.' : ''); return x; };
   dash.draw('baselist', (el) => {
     el.replaceChildren(); if (!bl) return;
     let items;
