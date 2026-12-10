@@ -1,13 +1,13 @@
 {
  "ok": true,
  "step": "готово",
- "at": "10.12.2026 16:24",
+ "at": "10.12.2026 16:46",
  "log": [
   "",
   "gRPC status details:",
   "- '@type': type.googleapis.com/google.rpc.RequestInfo",
-  "  request_id: 446db05f-52e5-439f-99db-5545b3fcb611",
-  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-10T13-24-05.573-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
+  "  request_id: 77836102-8a48-42d5-aec5-96ed06a66bd4",
+  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-10T13-45-21.541-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
   "Traceback (most recent call last):",
   "  File \"<string>\", line 1, in <module>",
   "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py\", line 293, in load",
@@ -24,10 +24,10 @@
   "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
   "YC_FOLDER_ID не похож на ID каталога, использую b1g6vsokqeducjk9l8vl",
   "...1s...done (3s)",
-  "...1s...done (3s)",
-  "health: {\"ok\": true, \"bot\": true, \"lines\": {\"tonics\": 6, \"cordials\": 5}, \"stock\": 215, \"errors\": [], \"updated\": \"10.12.2026 16:24\"}",
-  "как браузер: 200 9.567845s 98267b; CORS: Access-Control-Allow-Origin: *; botReady: True",
-  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"FAIL <urlopen error timed out> 10.0s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 1.4s\"}}"
+  "...1s...done (2s)",
+  "health: {\"ok\": true, \"bot\": true, \"lines\": {\"tonics\": 6, \"cordials\": 5}, \"stock\": 215, \"errors\": [], \"updated\": \"10.12.2026 16:45\"}",
+  "как браузер: 200 8.548992s 98267b; CORS: Access-Control-Allow-Origin: *; botReady: True",
+  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"FAIL <urlopen error timed out> 10.1s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 1.2s\"}}"
  ],
  "url": "https://functions.yandexcloud.net/d4emu18dclf7ij3lgve1",
  "health": {
@@ -39,6 +39,6 @@
   },
   "stock": 215,
   "errors": [],
-  "updated": "10.12.2026 16:24"
+  "updated": "10.12.2026 16:45"
  }
 }
