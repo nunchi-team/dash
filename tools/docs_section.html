@@ -341,6 +341,14 @@
   var BL = { rows: [], loaded: false };
   function blWide(on) { var d = $('docs'); if (d && d.classList) d.classList.toggle('bl-open', !!on); }
   function blClose() { blWide(false); show('dc-bill', false); show('dc-pick', true); msShow(true); $('dc-bill-btn').textContent = 'Billing'; }
+  // «📄 Документы» из строки должника: открыть клиента или подставить название в поиск
+  function openDocsFor(id) {
+    var d = BL.rows.filter(function (x) { return String(x.id) === String(id); })[0]; if (!d) return;
+    blClose();
+    var k = debtKey(d.company), m = S.clients.filter(function (c) { return debtKey(c.name) === k; });
+    if (m.length === 1) { $('dc-q').value = ''; renderList(); pick(m[0].id); }
+    else { $('dc-q').value = d.company; renderList(); $('dc-q').focus(); window.scrollTo({ top: $('docs').offsetTop - 10 }); }
+  }
   function blOpen() {
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', true);
     $('dc-admin-btn').textContent = 'Администрирование'; $('dc-bill-btn').textContent = '← Назад'; blWide(true); loadBill();
@@ -395,7 +403,7 @@
       rows.forEach(function (d) {
         h += '<tr class="' + (d.active || !BL.admin ? '' : 'bl-x') + '">' + (ed ? '<td><input type="checkbox" class="bl-ck bl-one" data-id="' + d.id + '"' + (d.active ? ' checked' : '') + '></td>' : '') + '<td class="bl-nm">' + esc(d.company) + '</td><td class="n">' + rub(d.ooo) + '</td><td class="n">' + rub(d.ip) + '</td><td class="n bl-red"><b>' + rub(d.total) + '</b></td>' +
           '<td class="n">' + d.days + '</td><td>' + (d.last ? dmy(d.last) : '—') + '</td><td title="' + ttl[d.status] + '">' + dot[d.status] + '</td><td class="nw">' + esc(shortName(d.manager)) + '</td>' +
-          '<td>' + (d.status !== 'linked' ? '<button class="dc-btn bl-link" type="button" data-id="' + d.id + '" title="Скопировать ссылку для клиента">🔗 Ссылка</button>' : '') + '</td></tr>';
+          '<td class="nw"><button class="dc-btn bl-doc" type="button" data-id="' + d.id + '" title="Акты, УПД и счета этого клиента">📄 Документы</button> ' + (d.status !== 'linked' ? '<button class="dc-btn bl-link" type="button" data-id="' + d.id + '" title="Скопировать ссылку для клиента">🔗 Ссылка</button>' : '') + '</td></tr>';
       });
       h += '</tbody></table></div>';
     } else {
@@ -405,7 +413,7 @@
           '<div class="bl-s">ООО ' + rub(d.ooo) + ' · ИП ' + rub(d.ip) + ' · просрочка ' + d.days + ' дн.</div>' +
           '<div class="bl-s">' + (d.manager ? esc(shortName(d.manager)) + ' · ' : '') + 'посл. рассылка ' + last + '</div>' +
           '<div class="bl-f"><span title="' + ttl[d.status] + '">' + dot[d.status] + ' ' + ttl[d.status] + '</span>' +
-          (d.status !== 'linked' ? '<button class="dc-btn dc-main bl-link" type="button" data-id="' + d.id + '">🔗 Скопировать ссылку</button>' : '<span>✅</span>') + '</div></div>';
+          '<button class="dc-btn bl-doc" type="button" data-id="' + d.id + '">📄 Документы</button>' + (d.status !== 'linked' ? '<button class="dc-btn dc-main bl-link" type="button" data-id="' + d.id + '">🔗 Скопировать ссылку</button>' : '<span>✅</span>') + '</div></div>';
       });
     }
     $('bl-list').innerHTML = h || '<div class="dc-muted">' + (BL.rows.length ? 'Никого не нашлось.' : 'Должников нет.') + '</div>';
@@ -418,6 +426,8 @@
   $('bl-list').onclick = function (e) {
     var t = e.target, b = t.closest ? t.closest('.bl-link') : null;
     if (b) return blCopy(b, b.getAttribute('data-id'));
+    var dd = t.closest ? t.closest('.bl-doc') : null;
+    if (dd) return openDocsFor(dd.getAttribute('data-id'));
     if (t.classList && t.classList.contains('bl-one')) {
       var id = Number(t.getAttribute('data-id')), d = BL.rows.filter(function (x) { return x.id === id; })[0]; if (!d) return;
       d.active = t.checked; callJ('bill_toggle', { id: id }).catch(function (er) { d.active = !t.checked; t.checked = d.active; setErr('bl-err', er.message); }).then(function () { blRender(); });
