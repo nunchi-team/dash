@@ -1277,7 +1277,7 @@
     call('admin_users', {}, true).then(function (r) {
       $('dc-ulist').innerHTML = r.users.slice().sort(function (a, b) { return (b.admin ? 1 : 0) - (a.admin ? 1 : 0); }).map(function (u) {
         return '<div class="dc-urow"><div>' + esc(u.name) + (u.admin ? ' <small>администратор</small>' : (u.rop ? ' <b class="dc-rop">РОП</b>' : '') + '<small>в 1С: ' + esc((u.match || []).join(', ')) + (u.has_pin ? '' : ' · PIN не задан') + '</small>') + '</div><div>' +
-          (u.admin ? (S.name === 'Сергей Хаушабо' ? '<button class="dc-btn" data-pin="' + esc(u.name) + '" type="button">' + (u.name === S.name ? 'Новый PIN себе' : 'Новый PIN') + '</button>' : '') : '<button class="dc-btn" data-rop="' + esc(u.name) + '" data-on="' + (u.rop ? 0 : 1) + '" type="button">' + (u.rop ? 'Снять с РОПа' : 'Назначить РОПом') + '</button> <button class="dc-btn" data-pin="' + esc(u.name) + '" type="button">Новый PIN</button> <button class="dc-btn" data-del="' + esc(u.name) + '" type="button">Удалить</button>') + '</div></div>';
+          (u.admin ? '' : '<button class="dc-btn" data-rop="' + esc(u.name) + '" data-on="' + (u.rop ? 0 : 1) + '" type="button">' + (u.rop ? 'Снять с РОПа' : 'Назначить РОПом') + '</button> <button class="dc-btn" data-pin="' + esc(u.name) + '" type="button">Новый PIN</button> <button class="dc-btn" data-del="' + esc(u.name) + '" type="button">Удалить</button>') + '</div></div>';
       }).join('');
       $('dc-emp').innerHTML = '<option value="">— выберите сотрудника —</option>' + r.employees.map(function (e) { return '<option>' + esc(e) + '</option>'; }).join('');
       $('dc-pw-msg').textContent = r.site_pw_changed ? 'Пароль менялся ' + r.site_pw_changed.slice(0, 10).split('-').reverse().join('.') + '.' : '';
@@ -1309,7 +1309,7 @@
       if (!confirm(ron ? 'Назначить «' + rn + '» РОПом? Он увидит всех менеджеров, клиентов и долги, кроме «Нунчи боссы».' : 'Снять «' + rn + '» с РОПа? Он снова будет видеть только своё.')) return;
       call('admin_rop', { name: rn, on: ron ? 1 : 0 }, true).then(function () { loadAdmin(); }).catch(function (x) { aErr(x.message); }); return; }
     var p = e.target.closest('[data-pin]'), d = e.target.closest('[data-del]');
-    if (p) { var n = p.getAttribute('data-pin'); if (!confirm(n === S.name ? 'Выдать новый PIN вам? Старый перестанет работать, вам придётся войти заново.' : 'Выдать новый PIN для «' + n + '»? Старый перестанет работать.')) return;
+    if (p) { var n = p.getAttribute('data-pin'); if (!confirm('Выдать новый PIN для «' + n + '»? Старый перестанет работать.')) return;
       call('admin_pin', { name: n }, true).then(function (r) { pinBox(r.name, r.pin, 'Новый PIN для'); }).catch(function (x) { aErr(x.message); }); }
     if (d) { var n2 = d.getAttribute('data-del'); if (!confirm('Удалить менеджера «' + n2 + '»? Он потеряет доступ.')) return;
       call('admin_del', { name: n2 }, true).then(function () { $('dc-pinbox').hidden = true; loadAdmin(); }).catch(function (x) { aErr(x.message); }); }
