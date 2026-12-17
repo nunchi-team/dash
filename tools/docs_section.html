@@ -28,6 +28,8 @@
       <button class="dc-link" id="dc-vs-close" type="button">← Назад к клиентам</button>
       <h3>Визиты — холодные заведения</h3>
       <div class="vs-form">
+        <div class="vs-l">Найти заведения рядом (откроется Яндекс Карты)</div>
+        <div class="vs-ya" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары</button><button class="dc-btn" data-q="кафе" type="button">Кафе</button></div>
         <label class="vs-l" for="vs-name">Заведение</label>
         <input id="vs-name" type="text" maxlength="120" placeholder="Название заведения" autocomplete="off">
         <div class="vs-l">Результат визита</div>
@@ -42,7 +44,7 @@
       <div class="vs-tabs" id="vs-tabs"><button class="dc-btn" data-t="list" type="button">Список</button><button class="dc-btn" data-t="map" type="button">Карта</button><button class="dc-btn" data-t="sum" type="button">Итоги</button></div>
       <div class="vs-flt"><label>Период <select id="vs-days"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="366">год</option></select></label><label id="vs-mgrw" hidden>Менеджер <select id="vs-mgr"></select></label></div>
       <div id="vs-pane-list"></div>
-      <div id="vs-pane-map" hidden><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div></div>
+      <div id="vs-pane-map" hidden><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div><div class="vs-ya vs-ya2" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны здесь</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни здесь</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары здесь</button></div></div>
       <div id="vs-pane-sum" hidden></div>
     </div>
     <div id="dc-bill" hidden>
@@ -222,6 +224,7 @@
 #dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
 #dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
 #dc-visits table.vs-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}#dc-visits .vs-t th,#dc-visits .vs-t td{border-top:1px solid var(--color-border-line);padding:7px 6px;text-align:right}#dc-visits .vs-t th:first-child,#dc-visits .vs-t td:first-child{text-align:left}#dc-visits .vs-t th{font-weight:600;font-size:12px;color:var(--color-fg-muted)}
+#dc-visits .vs-ya{display:flex;flex-wrap:wrap;gap:6px}#dc-visits .vs-ya .dc-btn{margin:0}#dc-visits .vs-ya2{margin-top:8px}
 #dc-visits .vs-sm{border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px;margin:8px 0}#dash-root .mb #docs #dc-visits .vs-sm h4{margin:0 0 8px;padding:0;border:0;font-size:15px}#dc-visits .vs-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px}#dc-visits .vs-g div{display:flex;flex-direction:column}#dc-visits .vs-g b{font-size:20px;font-variant-numeric:tabular-nums}#dc-visits .vs-g small{font-size:11.5px;color:var(--color-fg-muted);line-height:1.2}#dc-visits .vs-cv{margin-top:8px;font-size:13px;color:var(--color-fg-muted)}
 
 #dc-bar[hidden]{display:none}
@@ -487,6 +490,12 @@
       function () { send(' (место определить не удалось: разрешите геолокацию в браузере)'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   }
   $('vs-save').onclick = function () { vsSave(true); }; $('vs-save2').onclick = function () { vsSave(false); };
+  function vsYa(q) {
+    var u = 'https://yandex.ru/maps/?text=' + encodeURIComponent(q), m = VS.mx;
+    if (m && !$('vs-pane-map').hidden) u += '&ll=' + m.c.lng.toFixed(6) + '%2C' + m.c.lat.toFixed(6) + '&z=' + Math.max(14, Math.min(17, m.z));
+    window.open(u, '_blank', 'noopener');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#dc-visits [data-ya]'), function (box) { box.onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) vsYa(b.getAttribute('data-q')); }; });
   // --- карта (плитки OpenStreetMap, без библиотек) ---
   function vsWorld(lat, lng, z) { var s = 256 * Math.pow(2, z), sin = Math.sin(lat * Math.PI / 180); return { x: (lng + 180) / 360 * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s }; }
   function vsLL(x, y, z) { var s = 256 * Math.pow(2, z), n = Math.PI - 2 * Math.PI * y / s; return { lat: 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), lng: x / s * 360 - 180 }; }
@@ -513,12 +522,12 @@
     m.pts.forEach(function (v, i) { var p = vsWorld(v.lat, v.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
       html += '<button type="button" class="vs-pin" data-i="' + i + '" aria-label="' + esc(v.name + ': ' + vsMeta(v.status)[1]) + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px;background:' + vsMeta(v.status)[2] + '"></button>'; });
     html += '<div class="vs-zm"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button></div><div class="vs-attr">© OpenStreetMap</div>';
-    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b><br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '</div>'; }
+    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b><br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '<br><a href="https://yandex.ru/maps/?pt=' + Number(v.lng).toFixed(6) + ',' + Number(v.lat).toFixed(6) + '&z=17" target="_blank" rel="noopener">Открыть в Яндекс Картах</a></div>'; }
     box.innerHTML = html;
   }
   (function () {
     var box = $('vs-map'), drag = null;
-    box.addEventListener('pointerdown', function (e) { if (e.target.closest('.vs-pin,.vs-zm')) return; drag = { x: e.clientX, y: e.clientY }; try { box.setPointerCapture(e.pointerId); } catch (x) { } });
+    box.addEventListener('pointerdown', function (e) { if (e.target.closest('.vs-pin,.vs-zm,.vs-pop')) return; drag = { x: e.clientX, y: e.clientY }; try { box.setPointerCapture(e.pointerId); } catch (x) { } });
     box.addEventListener('pointermove', function (e) { if (!drag || !VS.mx) return; var m = VS.mx, p = vsWorld(m.c.lat, m.c.lng, m.z); p.x -= e.clientX - drag.x; p.y -= e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY }; var ll = vsLL(p.x, p.y, m.z); if (isFinite(ll.lat) && ll.lat > -85 && ll.lat < 85) { m.c = ll; vsDraw(); } });
     box.addEventListener('pointerup', function () { drag = null; }); box.addEventListener('pointercancel', function () { drag = null; });
     box.addEventListener('wheel', function (e) { if (!VS.mx) return; e.preventDefault(); VS.mx.z = Math.max(3, Math.min(18, VS.mx.z + (e.deltaY < 0 ? 1 : -1))); vsDraw(); }, { passive: false });
