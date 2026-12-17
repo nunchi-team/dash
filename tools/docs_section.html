@@ -406,7 +406,7 @@
   }
   // ===== Визиты: холодные заведения, карта, итоги =====
   var VS = { rows: [], tab: 'list', status: '', view: false, me: '', mx: null };
-  var VST = [['no', 'Не заинтересованы', '#d64545'], ['nolpr', 'Нет решающего', '#7d838c'], ['later', 'Вернуться позже', '#d99a00'], ['sample', 'Взяли пробу', '#2f7de1'], ['agreed', 'Договорились', '#2a9d4b'], ['order', 'Первый заказ', '#14633a']];
+  var VST = [['no', 'Не заинтересованы', '#d64545'], ['nolpr', 'Нет решающего', '#7d838c'], ['later', 'Вернуться позже', '#d99a00'], ['sample', 'Взяли пробу', '#2f7de1'], ['agreed', 'Договорились', '#2a9d4b'], ['order', 'Первый заказ', '#14633a'], ['back', 'Возвращён', '#0f9d9d']];
   var VRS = { price: 'цена', supplier: 'есть поставщик', format: 'не их формат', closed: 'закрыто', other: 'другое' };
   function vsMeta(c) { for (var i = 0; i < VST.length; i++) if (VST[i][0] === c) return VST[i]; return VST[0]; }
   function vsRank(c) { for (var i = 0; i < VST.length; i++) if (VST[i][0] === c) return i; return 0; }
@@ -414,7 +414,7 @@
   function vsBadge(c) { var m = vsMeta(c); return '<span class="vs-badge"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</span>'; }
   function vsMsg(t, bad) { var e = $('vs-msg'); e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; }
   function vsChips() {
-    $('vs-st').innerHTML = VST.slice(0, 5).map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('');
+    $('vs-st').innerHTML = VST.filter(function (m) { return m[0] !== 'order'; }).map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('');
     show('vs-rswrap', VS.status === 'no'); show('vs-fuwrap', VS.status === 'later');
   }
   $('vs-st').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s'); vsChips(); };
@@ -454,16 +454,16 @@
     call0('visit_update', { id: s.getAttribute('data-id'), status: s.value }, true).then(function () { return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); }); };
   function vsSum() {
     var rows = vsRows(), by = {}, tot = null;
-    function mk() { return { v: 0, u: 0, talk: 0, smp: 0, agr: 0, ord: 0, seen: {} }; }
+    function mk() { return { v: 0, u: 0, talk: 0, smp: 0, agr: 0, ord: 0, back: 0, seen: {} }; }
     rows.forEach(function (r) { var m = by[r.by] || (by[r.by] = mk()); m.v++; var k = String(r.name).toLowerCase(); var cur = m.seen[k]; if (cur == null || vsRank(r.status) > vsRank(cur)) m.seen[k] = r.status; });
     var names = Object.keys(by).sort(); tot = mk();
-    names.forEach(function (n) { var m = by[n]; Object.keys(m.seen).forEach(function (k) { var rk = vsRank(m.seen[k]); m.u++; if (m.seen[k] !== 'nolpr') m.talk++; if (rk >= 3) m.smp++; if (rk >= 4) m.agr++; if (rk >= 5) m.ord++; });
-      ['v', 'u', 'talk', 'smp', 'agr', 'ord'].forEach(function (f) { tot[f] += m[f]; }); });
+    names.forEach(function (n) { var m = by[n]; Object.keys(m.seen).forEach(function (k) { var st = m.seen[k], rk = vsRank(st); if (st === 'back') { m.back++; return; } m.u++; if (st !== 'nolpr') m.talk++; if (rk >= 3) m.smp++; if (rk >= 4) m.agr++; if (rk >= 5) m.ord++; });
+      ['v', 'u', 'talk', 'smp', 'agr', 'ord', 'back'].forEach(function (f) { tot[f] += m[f]; }); });
     function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
     function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
     function cell(v, l) { return '<div><b>' + v + '</b><small>' + l + '</small></div>'; }
-    function card(n, m) { return '<div class="vs-sm"><h4>' + esc(n) + '</h4><div class="vs-g">' + cell(m.v, 'визитов') + cell(m.u, 'заведений') + cell(m.talk, 'говорили с решающим') + cell(m.smp, 'проба') + cell(m.agr, 'договорились') + cell(m.ord, 'первый заказ') + '</div><div class="vs-cv">Конверсия в договорённость: <b>' + pc(m.agr, m.u) + '</b> · в первый заказ: <b>' + pc(m.ord, m.u) + '</b></div></div>'; }
-    var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ.</div>';
+    function card(n, m) { return '<div class="vs-sm"><h4>' + esc(n) + '</h4><div class="vs-g">' + cell(m.v, 'визитов') + cell(m.u, 'новых заведений') + cell(m.talk, 'говорили с решающим') + cell(m.smp, 'проба') + cell(m.agr, 'договорились') + cell(m.ord, 'первый заказ') + cell(m.back, 'возвращены') + '</div><div class="vs-cv">Конверсия в договорённость: <b>' + pc(m.agr, m.u) + '</b> · в первый заказ: <b>' + pc(m.ord, m.u) + '</b></div></div>'; }
+    var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ. «Возвращены» (бывшие клиенты, снова заказывают) считаются отдельно и в конверсию новых не входят.</div>';
     h += (names.length > 1 ? card('Всего', tot) : '') + names.map(function (n) { return card(n, by[n]); }).join('');
     var rs = {}; rows.forEach(function (r) { if (r.status === 'no') rs[r.reason || ''] = (rs[r.reason || ''] || 0) + 1; });
     var rk = Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; });
