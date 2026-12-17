@@ -222,7 +222,8 @@
 #dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
 #dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
 #dc-visits table.vs-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}#dc-visits .vs-t th,#dc-visits .vs-t td{border-top:1px solid var(--color-border-line);padding:7px 6px;text-align:right}#dc-visits .vs-t th:first-child,#dc-visits .vs-t td:first-child{text-align:left}#dc-visits .vs-t th{font-weight:600;font-size:12px;color:var(--color-fg-muted)}
-#dc-visits .vs-sc{overflow-x:auto}
+#dc-visits .vs-sm{border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px;margin:8px 0}#dc-visits .vs-sm h4{margin:0 0 8px;padding:0;border:0;font-size:15px}#dc-visits .vs-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px}#dc-visits .vs-g div{display:flex;flex-direction:column}#dc-visits .vs-g b{font-size:20px;font-variant-numeric:tabular-nums}#dc-visits .vs-g small{font-size:11.5px;color:var(--color-fg-muted);line-height:1.2}#dc-visits .vs-cv{margin-top:8px;font-size:13px;color:var(--color-fg-muted)}
+
 #dc-bar[hidden]{display:none}
 #dc-bar.dc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:12px;font-size:14px;padding:0 4px}
 #dc-bar .dc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
@@ -456,9 +457,11 @@
     names.forEach(function (n) { var m = by[n]; Object.keys(m.seen).forEach(function (k) { var rk = vsRank(m.seen[k]); m.u++; if (m.seen[k] !== 'nolpr') m.talk++; if (rk >= 3) m.smp++; if (rk >= 4) m.agr++; if (rk >= 5) m.ord++; });
       ['v', 'u', 'talk', 'smp', 'agr', 'ord'].forEach(function (f) { tot[f] += m[f]; }); });
     function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
-    function line(n, m) { return '<tr><td>' + esc(n) + '</td><td>' + m.v + '</td><td>' + m.u + '</td><td>' + m.talk + '</td><td>' + m.smp + '</td><td>' + m.agr + '</td><td>' + m.ord + '</td><td>' + pc(m.agr, m.u) + '</td></tr>'; }
-    var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ.</div><div class="vs-sc"><table class="vs-t"><tr><th>Менеджер</th><th>Визитов</th><th>Заведений</th><th>Говорили с решающим</th><th>Проба</th><th>Договорились</th><th>1-й заказ</th><th>Конверсия в договор</th></tr>';
-    h += names.map(function (n) { return line(n, by[n]); }).join('') + (names.length > 1 ? line('Всего', tot) : '') + '</table></div>';
+    function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+    function cell(v, l) { return '<div><b>' + v + '</b><small>' + l + '</small></div>'; }
+    function card(n, m) { return '<div class="vs-sm"><h4>' + esc(n) + '</h4><div class="vs-g">' + cell(m.v, 'визитов') + cell(m.u, 'заведений') + cell(m.talk, 'говорили с решающим') + cell(m.smp, 'проба') + cell(m.agr, 'договорились') + cell(m.ord, 'первый заказ') + '</div><div class="vs-cv">Конверсия в договорённость: <b>' + pc(m.agr, m.u) + '</b> · в первый заказ: <b>' + pc(m.ord, m.u) + '</b></div></div>'; }
+    var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ.</div>';
+    h += (names.length > 1 ? card('Всего', tot) : '') + names.map(function (n) { return card(n, by[n]); }).join('');
     var rs = {}; rows.forEach(function (r) { if (r.status === 'no') rs[r.reason || ''] = (rs[r.reason || ''] || 0) + 1; });
     var rk = Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; });
     if (rk.length) h += '<p class="dc-muted">Причины отказов: ' + rk.map(function (k) { return esc(VRS[k] || 'не указана') + ' — ' + rs[k]; }).join(', ') + '.</p>';
