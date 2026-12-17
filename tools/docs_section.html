@@ -522,18 +522,46 @@
   }
   var VSK = { 'рестораны': ['amenity', 'restaurant'], 'кофейни': ['amenity', 'cafe'], 'бары': ['amenity', 'bar|pub|biergarten'], 'кафе': ['amenity', 'cafe|fast_food|restaurant'] };
   var VSO = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  function vsOver(q, i, errs) {
-    i = i || 0; errs = errs || []; if (i >= VSO.length) { var er = new Error(errs.join('; ')); throw er; }
-    var host = VSO[i].split('/')[2];
+  function vsFetchJ(url, opt, ms) {
     return new Promise(function (ok, bad) {
-      var ctl = ('AbortController' in window) ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); bad(new Error('долго')); }, 12000);
-      fetch(VSO[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { clearTimeout(tm); ok(j); }).catch(function (e) { clearTimeout(tm); bad(e); });
-    }).catch(function (e) { errs.push(host + ': ' + (e && e.message ? e.message : e)); return vsOver(q, i + 1, errs); });
+      var ctl = ('AbortController' in window) ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); bad(new Error('долго')); }, ms || 15000);
+      opt = opt || {}; if (ctl) opt.signal = ctl.signal;
+      fetch(url, opt).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (t) { clearTimeout(tm); try { ok(JSON.parse(t)); } catch (e) { bad(new Error('ответ не json')); } }).catch(function (e) { clearTimeout(tm); bad(e); });
+    });
+  }
+  // все серверы Overpass спрашиваем одновременно, берём первый ответ
+  function vsOver(q) {
+    var errs = [];
+    return new Promise(function (ok, bad) {
+      var left = VSO.length;
+      VSO.forEach(function (u) {
+        vsFetchJ(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 16000)
+          .then(function (j) { if (j && j.elements) ok(j); else throw new Error('пусто'); })
+          .catch(function (e) { errs.push(u.split('/')[2] + ': ' + (e && e.message || e)); if (--left === 0) bad(new Error(errs.join('; '))); });
+      });
+    });
+  }
+  var VSN = { 'рестораны': ['restaurant'], 'кофейни': ['cafe'], 'бары': ['bar', 'pub'], 'кафе': ['cafe', 'fast food', 'restaurant'] };
+  function vsNom(kind, pos, rad) {
+    var terms = VSN[kind] || VSN['рестораны'], dla = rad / 111000, dln = rad / (111000 * Math.cos(pos.lat * Math.PI / 180));
+    var vb = [pos.lng - dln, pos.lat + dla, pos.lng + dln, pos.lat - dla].map(function (x) { return x.toFixed(6); }).join(',');
+    return Promise.all(terms.map(function (t) {
+      return vsFetchJ('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&accept-language=ru&addressdetails=1&bounded=1&viewbox=' + vb + '&q=' + encodeURIComponent('[' + t + ']'), { referrerPolicy: 'origin' }, 15000).catch(function () { return []; });
+    })).then(function (all) {
+      var seen = {}, out = [];
+      all.forEach(function (arr) { (arr || []).forEach(function (r) {
+        var nm = String(r.name || '').trim(), la = Number(r.lat), ln = Number(r.lon); if (!nm || !isFinite(la) || !isFinite(ln)) return;
+        var key = nm + '|' + la.toFixed(4) + '|' + ln.toFixed(4); if (seen[key]) return; seen[key] = 1;
+        var ad = r.address ? [r.address.road, r.address.house_number].filter(Boolean).join(', ') : '';
+        out.push({ name: nm.slice(0, 120), lat: la, lng: ln, addr: ad, d: Math.sqrt(Math.pow((la - pos.lat) * 111000, 2) + Math.pow((ln - pos.lng) * 111000 * Math.cos(pos.lat * Math.PI / 180), 2)) });
+      }); });
+      out.sort(function (x, y) { return x.d - y.d; }); return out.slice(0, 60);
+    });
   }
   function vsPlaces(kind, pos, rad) {
     var k = VSK[kind] || VSK['рестораны'], f = '["' + k[0] + '"~"^(' + k[1] + ')$"]["name"]', a = '(around:' + rad + ',' + pos.lat.toFixed(6) + ',' + pos.lng.toFixed(6) + ')';
-    return vsOver('[out:json][timeout:20];(node' + f + a + ';way' + f + a + ';);out center 80;').then(function (j) {
+    return vsOver('[out:json][timeout:12];(node' + f + a + ';way' + f + a + ';);out center 60;').then(function (j) {
       var seen = {}, out = [];
       (j.elements || []).forEach(function (e) {
         var t = e.tags || {}, la = e.lat != null ? e.lat : (e.center && e.center.lat), ln = e.lon != null ? e.lon : (e.center && e.center.lon), nm = String(t['name:ru'] || t.name || '').trim();
@@ -543,7 +571,7 @@
         out.push({ name: nm.slice(0, 120), lat: la, lng: ln, addr: ad, d: d });
       });
       out.sort(function (x, y) { return x.d - y.d; }); return out.slice(0, 60);
-    });
+    }, function (e1) { return vsNom(kind, pos, rad).then(function (a) { if (a.length) return a; throw e1; }); });
   }
   function vsNearMsg(t, bad) { var e = $('vs-near-msg'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; } }
   function vsGetPos(ok, fail) {
@@ -563,7 +591,7 @@
       var m = VS.mx; if (!m) return;
       m.c = { lat: pos.lat, lng: pos.lng }; m.z = 17; m.me = pos; m.pl = []; m.ps = null; vsDraw();
       vsNearMsg('Ищу рядом: ' + kind + '…');
-      vsPlaces(kind, pos, 400).then(function (a) { return a.length >= 5 ? a : vsPlaces(kind, pos, 1200); }).then(function (a) {
+      vsPlaces(kind, pos, 500).then(function (a) { return a.length >= 5 ? a : vsPlaces(kind, pos, 1200).catch(function () { return a; }); }).then(function (a) {
         if (VS.mx !== m) return; m.pl = a; if (!a.length) { vsNearMsg('Рядом ничего не нашлось в базе карты. Попробуйте «Открыть в Яндекс Картах» или впишите название вручную.', true); } else { vsNearMsg('Нашли ' + a.length + '. Нажмите на нужное заведение на карте.'); if (a.length > 8) m.z = 16; }
         vsDraw();
       }).catch(function (e) { vsNearMsg('Список заведений не загрузился (' + String(e && e.message || e).slice(0, 160) + '). Попробуйте ещё раз или «Открыть в Яндекс Картах».', true); });
