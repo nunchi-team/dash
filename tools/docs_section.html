@@ -45,7 +45,7 @@
       <div class="vs-tabs" id="vs-tabs"><button class="dc-btn" data-t="list" type="button">Список</button><button class="dc-btn" data-t="map" type="button">Карта</button><button class="dc-btn" data-t="sum" type="button">Итоги</button></div>
       <div class="vs-flt"><label>Период <select id="vs-days"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="366">год</option></select></label><label id="vs-mgrw" hidden>Менеджер <select id="vs-mgr"></select></label></div>
       <div id="vs-pane-list"></div>
-      <div id="vs-pane-map" hidden><div class="dc-muted" id="vs-near-msg" style="margin:0 0 6px"></div><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div><div class="vs-ya vs-ya2" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны здесь</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни здесь</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары здесь</button><button class="dc-btn" data-yaopen="1" type="button">Открыть в Яндекс Картах</button></div></div>
+      <div id="vs-pane-map" hidden><div style="margin:0 0 6px"><button class="dc-btn" id="vs-locate" type="button">📍 Моё место</button></div><div class="dc-muted" id="vs-near-msg" style="margin:0 0 6px"></div><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div><div class="vs-ya vs-ya2" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны здесь</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни здесь</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары здесь</button><button class="dc-btn" data-yaopen="1" type="button">Открыть в Яндекс Картах</button></div></div>
       <div id="vs-pane-sum" hidden></div>
     </div>
     <div id="dc-bill" hidden>
@@ -226,6 +226,7 @@
 #dc-visits .vs-pop button.vs-pick{margin-top:6px;padding:8px 12px;border-radius:8px;border:0;background:#6a3df0;color:#fff;font-size:14px;cursor:pointer}
 #dc-visits .vs-act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}#dc-visits .vs-danger{background:#d64545;color:#fff;border-color:#d64545}
 #dc-visits .vs-r input{width:100%;box-sizing:border-box}
+#dc-visits .vs-acc{position:absolute;border-radius:50%;background:rgba(26,115,232,.15);border:1px solid rgba(26,115,232,.5);pointer-events:none;z-index:3}
 #dc-visits .vs-attr{position:absolute;right:4px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;z-index:5}
 #dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
 #dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
@@ -649,7 +650,7 @@
     vsNearMsg('Определяю, где вы находитесь…');
     vsGetPos(function (pos) {
       var m = VS.mx; if (!m) return;
-      m.c = { lat: pos.lat, lng: pos.lng }; m.z = 17; m.me = pos; m.pl = []; m.ps = null; vsDraw();
+      VS.myPos = pos; m.c = { lat: pos.lat, lng: pos.lng }; m.z = 17; m.me = pos; m.pl = []; m.ps = null; vsDraw();
       vsNearMsg('Ищу рядом: ' + kind + '…');
       vsPlaces(kind, pos, 500).then(function (a) { return a.length >= 5 ? a : vsPlaces(kind, pos, 1200).catch(function () { return a; }); }).then(function (a) {
         if (VS.mx !== m) return; m.pl = a; if (!a.length) { vsNearMsg('Рядом ничего не нашлось в базе карты. Попробуйте «Открыть в Яндекс Картах» или впишите название вручную.', true); } else { vsNearMsg('Нашли ' + a.length + '. Нажмите на нужное заведение на карте.'); if (a.length > 8) m.z = 16; }
@@ -657,6 +658,22 @@
       }).catch(function (e) { vsNearMsg('Список заведений не загрузился (' + String(e && e.message || e).slice(0, 160) + '). Попробуйте ещё раз или «Открыть в Яндекс Картах».', true); });
     }, function () { vsNearMsg('Место не определилось: разрешите геолокацию для сайта в браузере и нажмите ещё раз.', true); });
   }
+  function vsLocate() {
+    var btn = $('vs-locate'); if (!navigator.geolocation) { vsNearMsg('Телефон не даёт определить место.', true); return; }
+    vsNearMsg('Определяю ваше место…'); btn.disabled = true;
+    var fin = false, t0 = Date.now(), iv;
+    function show(pos) {
+      if (fin) return; fin = true; clearInterval(iv); btn.disabled = false; VS.pos = pos; VS.myPos = pos;
+      var m = VS.mx; if (!m) return; m.me = pos; m.c = { lat: pos.lat, lng: pos.lng }; m.z = pos.acc > 500 ? 15 : 17; m.pop = null; m.ps = null; vsDraw();
+      vsNearMsg('Вы здесь. Точность около ' + pos.acc + ' м.' + (pos.acc > 300 ? ' Место неточное: включите GPS и точную геопозицию для браузера и нажмите ещё раз на улице.' : ''), pos.acc > 300);
+    }
+    function fail(er) { if (fin) return; fin = true; clearInterval(iv); btn.disabled = false; vsNearMsg(er && er.code === 1 ? 'Нет доступа к месту: разрешите геолокацию для сайта в настройках браузера.' : 'Место не определилось. Выйдите на открытое место и нажмите ещё раз.', true); }
+    // свежие данные берём и из постоянного слежения, и из прямого запроса: что придёт первым
+    iv = setInterval(function () { if (VS.pos && VS.pos.t > t0) show(VS.pos); else if (Date.now() - t0 > 4000 && VS.pos && Date.now() - VS.pos.t < 60000) show(VS.pos); }, 300);
+    vsWatch();
+    navigator.geolocation.getCurrentPosition(function (pp) { show({ lat: pp.coords.latitude, lng: pp.coords.longitude, acc: Math.round(pp.coords.accuracy || 0), t: Date.now() }); }, fail, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
+  $('vs-locate').onclick = vsLocate;
   function vsPick(i) {
     var m = VS.mx, q = m && m.pl && m.pl[i]; if (!q) return; $('vs-name').value = q.name; VS.pickAddr = q.addr || '';
     VS.tab = 'list'; vsPaint(); vsMsg('Заведение выбрано: ' + q.name + '. Выберите статус и нажмите «Записать визит».');
@@ -676,7 +693,8 @@
       c = { lat: (a + b) / 2, lng: (l + r) / 2 }; z = 17;
       while (z > 3) { var p1 = vsWorld(b, l, z), p2 = vsWorld(a, r, z); if (Math.abs(p2.x - p1.x) < w - 60 && Math.abs(p2.y - p1.y) < h - 60) break; z--; }
     }
-    VS.mx = { c: c, z: z, pts: pts, pop: null };
+    var old = VS.mx; VS.mx = { c: c, z: z, pts: pts, pop: null, me: VS.myPos || null };
+    if (old && old.me && VS.myPos) { VS.mx.c = old.c; VS.mx.z = old.z; VS.mx.pl = old.pl || []; }
     vsDraw();
   }
   function vsDraw() {
@@ -691,6 +709,7 @@
       var n = 0; placed.forEach(function (q) { if (Math.abs(q[0] - X) < 14 && Math.abs(q[1] - Y) < 14) n++; }); placed.push([X, Y]);
       if (n) { var ang = (n - 1) * 1.047 + 0.5, rad = 16 + 12 * Math.floor((n - 1) / 6); X += Math.cos(ang) * rad; Y += Math.sin(ang) * rad; }
       html += '<button type="button" class="vs-pin" data-i="' + i + '" aria-label="' + esc(v.name + ': ' + vsMeta(v.status)[1]) + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px;background:' + vsMeta(v.status)[2] + '"></button>'; });
+    if (m.me) { var pm0 = vsWorld(m.me.lat, m.me.lng, z); if (m.me.acc > 20) { var rpx = m.me.acc / (156543.03 * Math.cos(m.me.lat * Math.PI / 180) / Math.pow(2, z)); if (rpx > 6 && rpx < 2000) html += '<div class="vs-acc" style="width:' + Math.round(rpx * 2) + 'px;height:' + Math.round(rpx * 2) + 'px;left:' + Math.round(pm0.x - x0 - rpx) + 'px;top:' + Math.round(pm0.y - y0 - rpx) + 'px"></div>'; } }
     if (m.me) { var pm = vsWorld(m.me.lat, m.me.lng, z); html += '<div class="vs-me" style="left:' + Math.round(pm.x - x0) + 'px;top:' + Math.round(pm.y - y0) + 'px"></div>'; }
     (m.pl || []).forEach(function (q, i) { var p = vsWorld(q.lat, q.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
       html += '<button type="button" class="vs-pl" data-p="' + i + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px">' + (z >= 16 ? esc(q.name) : '') + '</button>'; });
