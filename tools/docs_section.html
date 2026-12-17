@@ -3,7 +3,7 @@
     <button class="dc-ub" id="dc-userbtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dc-ava" id="dc-ava"></span><span class="dc-un"><b id="dc-who"></b><small id="dc-role"></small></span><span class="dc-chev">▾</span></button>
     <div class="dc-menu" id="dc-menu" hidden><button class="dc-menuitem dc-sw" id="dc-switch" type="button">Войти под другим PIN</button><button class="dc-menuitem" id="dc-exit" type="button">Выйти из аккаунта</button><button class="dc-menuitem" id="dc-forget" type="button">Забыть пароль на этом устройстве</button></div>
   </div>
-  <div class="dc-acts"><button class="dc-btn" id="dc-bill-btn" type="button">Billing</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-rec-btn" type="button">Рецепты</button> <button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
+  <div class="dc-acts"><button class="dc-btn" id="dc-vs-btn" type="button">Визиты</button> <button class="dc-btn" id="dc-bill-btn" type="button">Billing</button><div id="dc-adminbar" hidden><button class="dc-btn" id="dc-rec-btn" type="button">Рецепты</button> <button class="dc-btn" id="dc-admin-btn" type="button">Администрирование</button></div></div>
 </div>
 <section class="card" id="msales" hidden>
   <h2 id="ms-h">Продажи за месяц</h2>
@@ -24,6 +24,27 @@
   </div>
 
   <div id="dc-app" hidden>
+    <div id="dc-visits" hidden>
+      <button class="dc-link" id="dc-vs-close" type="button">← Назад к клиентам</button>
+      <h3>Визиты — холодные заведения</h3>
+      <div class="vs-form">
+        <label class="vs-l" for="vs-name">Заведение</label>
+        <input id="vs-name" type="text" maxlength="120" placeholder="Название заведения" autocomplete="off">
+        <div class="vs-l">Результат визита</div>
+        <div class="vs-st" id="vs-st" role="radiogroup"></div>
+        <div id="vs-rswrap" hidden><label class="vs-l" for="vs-reason">Почему отказ</label><select id="vs-reason"><option value="">— не указано —</option><option value="price">Цена</option><option value="supplier">Уже есть поставщик</option><option value="format">Не их формат</option><option value="closed">Закрыто / не работает</option><option value="other">Другое</option></select></div>
+        <div id="vs-fuwrap" hidden><label class="vs-l" for="vs-follow">Когда вернуться</label><input id="vs-follow" type="date"></div>
+        <label class="vs-l" for="vs-note">Заметка (необязательно)</label>
+        <input id="vs-note" type="text" maxlength="500" placeholder="Кто решает, что просили, телефон">
+        <div class="vs-act"><button class="dc-btn vs-main" id="vs-save" type="button">📍 Записать визит (я здесь)</button><button class="dc-btn" id="vs-save2" type="button">Записать без места</button></div>
+        <div class="dc-muted" id="vs-msg" role="status"></div>
+      </div>
+      <div class="vs-tabs" id="vs-tabs"><button class="dc-btn" data-t="list" type="button">Список</button><button class="dc-btn" data-t="map" type="button">Карта</button><button class="dc-btn" data-t="sum" type="button">Итоги</button></div>
+      <div class="vs-flt"><label>Период <select id="vs-days"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="366">год</option></select></label><label id="vs-mgrw" hidden>Менеджер <select id="vs-mgr"></select></label></div>
+      <div id="vs-pane-list"></div>
+      <div id="vs-pane-map" hidden><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div></div>
+      <div id="vs-pane-sum" hidden></div>
+    </div>
     <div id="dc-bill" hidden>
       <button class="dc-link" id="dc-bill-close" type="button">← Назад к клиентам</button>
       <h3>Billing — долги клиентов</h3>
@@ -177,6 +198,31 @@
 #docs .dc-row .dc-btn{margin-top:0}
 #docs .dc-btn[disabled]{opacity:.5}
 #docs .dc-link{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer}
+#dc-visits h3{margin:8px 0}
+#dc-visits .vs-form{border:1px solid var(--color-border-line);border-radius:12px;padding:12px 14px;margin:8px 0 14px;display:flex;flex-direction:column;gap:6px}
+#dc-visits .vs-l{font-size:12.5px;color:var(--color-fg-muted);margin-top:4px}
+#dc-visits input[type=text],#dc-visits input[type=date],#dc-visits select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:transparent;color:var(--color-fg)}
+#dc-visits .vs-st{display:flex;flex-wrap:wrap;gap:6px}
+#dc-visits .vs-chip{border:1px solid var(--color-border-line);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;background:transparent;color:var(--color-fg);display:flex;align-items:center;gap:6px}
+#dc-visits .vs-chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#dc-visits .vs-chip[aria-checked=true]{border-color:var(--color-fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--color-fg)}
+#dc-visits .vs-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#dc-visits .vs-act .dc-btn{margin:0}
+#dc-visits .vs-main{font-weight:600}
+#dc-visits .vs-tabs{display:flex;gap:6px;margin:6px 0}#dc-visits .vs-tabs .dc-btn{margin:0}#dc-visits .vs-tabs .dc-btn[aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 1px var(--color-fg)}
+#dc-visits .vs-flt{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0;font-size:13px;color:var(--color-fg-muted)}#dc-visits .vs-flt select{width:auto;font-size:14px;padding:6px 8px}
+#dc-visits .vs-r{border-top:1px solid var(--color-border-line);padding:10px 0;display:flex;flex-direction:column;gap:3px;font-size:14px}
+#dc-visits .vs-r b{font-weight:600}#dc-visits .vs-r small{color:var(--color-fg-muted);font-size:12.5px}
+#dc-visits .vs-r select{width:auto;font-size:14px;padding:5px 8px;margin-top:4px}
+#dc-visits .vs-badge{display:inline-flex;align-items:center;gap:5px;font-size:13px}#dc-visits .vs-badge i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#dc-visits .vs-map{position:relative;height:60vh;min-height:320px;border:1px solid var(--color-border-line);border-radius:12px;overflow:hidden;background:#e8eaed;touch-action:none;cursor:grab}
+#dc-visits .vs-map img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#dc-visits .vs-pin{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;padding:0}
+#dc-visits .vs-zm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:5}#dc-visits .vs-zm button{width:36px;height:36px;font-size:20px;border-radius:8px;border:1px solid #888;background:#fff;color:#111;cursor:pointer}
+#dc-visits .vs-attr{position:absolute;right:4px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;z-index:5}
+#dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
+#dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
+#dc-visits table.vs-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}#dc-visits .vs-t th,#dc-visits .vs-t td{border-top:1px solid var(--color-border-line);padding:7px 6px;text-align:right}#dc-visits .vs-t th:first-child,#dc-visits .vs-t td:first-child{text-align:left}#dc-visits .vs-t th{font-weight:600;font-size:12px;color:var(--color-fg-muted)}
+#dc-visits .vs-sc{overflow-x:auto}
 #dc-bar[hidden]{display:none}
 #dc-bar.dc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:12px;font-size:14px;padding:0 4px}
 #dc-bar .dc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
@@ -312,7 +358,7 @@
     if (keepMsg === 'forget') { try { localStorage.removeItem('nunchi_pw'); localStorage.removeItem('nunchi_k'); } catch (e) {} applyView(); location.reload(); return; }
     if (!keepMsg) { applyView(); location.reload(); return; }
     applyView();
-    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); SALES = null; paintCards(); blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; BL.rows = []; show('dc-login', true);
+    $('dc-pin').value = ''; show('dc-app', false); show('dc-bar', false); show('msales', false); SALES = null; paintCards(); blWide(false); show('dc-visits', false); $('dc-vs-btn').textContent = 'Визиты'; show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; BL.rows = []; show('dc-login', true);
     if (keepMsg === 'switch') { setErr('dc-login-err', ''); try { $('dc-pin').focus(); } catch (e) {} } else setErr('dc-login-err', 'Сессия закончилась. Введите PIN ещё раз.');
   }
   function enter() {
@@ -350,9 +396,132 @@
     else { $('dc-q').value = d.company; renderList(); $('dc-q').focus(); window.scrollTo({ top: $('docs').offsetTop - 10 }); }
   }
   function blOpen() {
+    show('dc-visits', false); $('dc-vs-btn').textContent = 'Визиты';
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', true);
     $('dc-admin-btn').textContent = 'Администрирование'; $('dc-bill-btn').textContent = '← Назад'; blWide(true); loadBill();
   }
+  // ===== Визиты: холодные заведения, карта, итоги =====
+  var VS = { rows: [], tab: 'list', status: '', view: false, me: '', mx: null };
+  var VST = [['no', 'Не заинтересованы', '#d64545'], ['nolpr', 'Нет решающего', '#7d838c'], ['later', 'Вернуться позже', '#d99a00'], ['sample', 'Взяли пробу', '#2f7de1'], ['agreed', 'Договорились', '#2a9d4b'], ['order', 'Первый заказ', '#14633a']];
+  var VRS = { price: 'цена', supplier: 'есть поставщик', format: 'не их формат', closed: 'закрыто', other: 'другое' };
+  function vsMeta(c) { for (var i = 0; i < VST.length; i++) if (VST[i][0] === c) return VST[i]; return VST[0]; }
+  function vsRank(c) { for (var i = 0; i < VST.length; i++) if (VST[i][0] === c) return i; return 0; }
+  function vsWhen(ts) { var d = new Date(ts * 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function vsBadge(c) { var m = vsMeta(c); return '<span class="vs-badge"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</span>'; }
+  function vsMsg(t, bad) { var e = $('vs-msg'); e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; }
+  function vsChips() {
+    $('vs-st').innerHTML = VST.slice(0, 5).map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('');
+    show('vs-rswrap', VS.status === 'no'); show('vs-fuwrap', VS.status === 'later');
+  }
+  $('vs-st').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s'); vsChips(); };
+  function vsClose() { blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
+  function vsOpen() {
+    show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing';
+    $('dc-admin-btn').textContent = 'Администрирование'; show('dc-visits', true); $('dc-vs-btn').textContent = '← Назад'; blWide(true); vsChips(); vsLoad();
+  }
+  $('dc-vs-btn').onclick = function () { if (!$('dc-visits').hidden) vsClose(); else vsOpen(); };
+  $('dc-vs-close').onclick = vsClose;
+  function vsLoad() {
+    return call0('visit_list', { days: $('vs-days').value }, true).then(function (r) {
+      VS.rows = r.visits || []; VS.view = !!r.view_all; VS.me = r.me || '';
+      show('vs-mgrw', VS.view);
+      if (VS.view) { var cur = $('vs-mgr').value, names = {}; VS.rows.forEach(function (v) { names[v.by] = 1; });
+        $('vs-mgr').innerHTML = '<option value="">Все</option>' + Object.keys(names).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join(''); $('vs-mgr').value = names[cur] ? cur : ''; }
+      vsPaint();
+    }).catch(function (x) { vsMsg(x.message, true); });
+  }
+  function vsRows() { var m = VS.view ? $('vs-mgr').value : ''; return VS.rows.filter(function (v) { return !m || v.by === m; }); }
+  function vsPaint() {
+    var t = VS.tab; Array.prototype.forEach.call($('vs-tabs').querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-t') === t ? 'true' : 'false'); });
+    show('vs-pane-list', t === 'list'); show('vs-pane-map', t === 'map'); show('vs-pane-sum', t === 'sum');
+    if (t === 'list') vsList(); else if (t === 'map') vsMapInit(); else vsSum();
+  }
+  $('vs-tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; VS.tab = b.getAttribute('data-t'); vsPaint(); try { $('vs-tabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { } };
+  $('vs-days').onchange = vsLoad; $('vs-mgr').onchange = vsPaint;
+  function vsList() {
+    var rows = vsRows(); if (!rows.length) { $('vs-pane-list').innerHTML = '<div class="dc-muted">Пока визитов нет. Запишите первый выше.</div>'; return; }
+    $('vs-pane-list').innerHTML = rows.slice(0, 300).map(function (v) {
+      var can = v.by === VS.me || S.admin;
+      var sel = can ? '<select data-id="' + esc(v.id) + '" aria-label="Статус">' + VST.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === v.status ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>' : '';
+      return '<div class="vs-r"><b>' + esc(v.name) + '</b><div>' + vsBadge(v.status) + (v.reason ? ' · ' + esc(VRS[v.reason] || '') : '') + '</div><small>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.lat == null ? ' · без места' : '') + (v.follow ? ' · вернуться ' + esc(dmy(v.follow)) : '') + '</small>' + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + sel + '</div>';
+    }).join('');
+  }
+  $('vs-pane-list').onchange = function (e) { var s = e.target.closest('select[data-id]'); if (!s) return;
+    call0('visit_update', { id: s.getAttribute('data-id'), status: s.value }, true).then(function () { return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); }); };
+  function vsSum() {
+    var rows = vsRows(), by = {}, tot = null;
+    function mk() { return { v: 0, u: 0, talk: 0, smp: 0, agr: 0, ord: 0, seen: {} }; }
+    rows.forEach(function (r) { var m = by[r.by] || (by[r.by] = mk()); m.v++; var k = String(r.name).toLowerCase(); var cur = m.seen[k]; if (cur == null || vsRank(r.status) > vsRank(cur)) m.seen[k] = r.status; });
+    var names = Object.keys(by).sort(); tot = mk();
+    names.forEach(function (n) { var m = by[n]; Object.keys(m.seen).forEach(function (k) { var rk = vsRank(m.seen[k]); m.u++; if (m.seen[k] !== 'nolpr') m.talk++; if (rk >= 3) m.smp++; if (rk >= 4) m.agr++; if (rk >= 5) m.ord++; });
+      ['v', 'u', 'talk', 'smp', 'agr', 'ord'].forEach(function (f) { tot[f] += m[f]; }); });
+    function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+    function line(n, m) { return '<tr><td>' + esc(n) + '</td><td>' + m.v + '</td><td>' + m.u + '</td><td>' + m.talk + '</td><td>' + m.smp + '</td><td>' + m.agr + '</td><td>' + m.ord + '</td><td>' + pc(m.agr, m.u) + '</td></tr>'; }
+    var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ.</div><div class="vs-sc"><table class="vs-t"><tr><th>Менеджер</th><th>Визитов</th><th>Заведений</th><th>Говорили с решающим</th><th>Проба</th><th>Договорились</th><th>1-й заказ</th><th>Конверсия в договор</th></tr>';
+    h += names.map(function (n) { return line(n, by[n]); }).join('') + (names.length > 1 ? line('Всего', tot) : '') + '</table></div>';
+    var rs = {}; rows.forEach(function (r) { if (r.status === 'no') rs[r.reason || ''] = (rs[r.reason || ''] || 0) + 1; });
+    var rk = Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; });
+    if (rk.length) h += '<p class="dc-muted">Причины отказов: ' + rk.map(function (k) { return esc(VRS[k] || 'не указана') + ' — ' + rs[k]; }).join(', ') + '.</p>';
+    if (!names.length) h = '<div class="dc-muted">За выбранный период визитов нет.</div>';
+    $('vs-pane-sum').innerHTML = h;
+  }
+  function vsSave(withGps) {
+    var name = $('vs-name').value.trim();
+    if (name.length < 2) { vsMsg('Введите название заведения', true); return; }
+    if (!VS.status) { vsMsg('Выберите результат визита', true); return; }
+    var p = { name: name, status: VS.status, reason: $('vs-reason').value, note: $('vs-note').value.trim(), follow: VS.status === 'later' ? $('vs-follow').value : '' };
+    function send(note) {
+      call0('visit_add', p, true).then(function () {
+        $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; vsChips();
+        vsMsg('Записано ✓' + (note || '')); $('vs-save').disabled = $('vs-save2').disabled = false; return vsLoad();
+      }).catch(function (x) { vsMsg(x.message, true); $('vs-save').disabled = $('vs-save2').disabled = false; });
+    }
+    $('vs-save').disabled = $('vs-save2').disabled = true;
+    if (!withGps) { send(' (без места на карте)'); return; }
+    if (!navigator.geolocation) { send(' (телефон не дал определить место)'); return; }
+    vsMsg('Определяю место…');
+    navigator.geolocation.getCurrentPosition(function (pos) { p.lat = pos.coords.latitude; p.lng = pos.coords.longitude; p.acc = Math.round(pos.coords.accuracy || 0); send(' (место сохранено)'); },
+      function () { send(' (место определить не удалось: разрешите геолокацию в браузере)'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+  $('vs-save').onclick = function () { vsSave(true); }; $('vs-save2').onclick = function () { vsSave(false); };
+  // --- карта (плитки OpenStreetMap, без библиотек) ---
+  function vsWorld(lat, lng, z) { var s = 256 * Math.pow(2, z), sin = Math.sin(lat * Math.PI / 180); return { x: (lng + 180) / 360 * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s }; }
+  function vsLL(x, y, z) { var s = 256 * Math.pow(2, z), n = Math.PI - 2 * Math.PI * y / s; return { lat: 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), lng: x / s * 360 - 180 }; }
+  function vsMapInit() {
+    var box = $('vs-map'), pts = vsRows().filter(function (v) { return v.lat != null && v.lng != null; });
+    $('vs-leg').innerHTML = VST.map(function (m) { return '<span class="vs-badge"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</span>'; }).join('') + (pts.length ? '' : '<span>На карте пока нет точек: визиты без места не показываются.</span>');
+    var w = box.clientWidth || 320, h = box.clientHeight || 320, z = 11, c = { lat: 55.75, lng: 37.62 };
+    if (pts.length) {
+      var la = pts.map(function (v) { return v.lat; }), ln = pts.map(function (v) { return v.lng; });
+      var a = Math.min.apply(null, la), b = Math.max.apply(null, la), l = Math.min.apply(null, ln), r = Math.max.apply(null, ln);
+      c = { lat: (a + b) / 2, lng: (l + r) / 2 }; z = 17;
+      while (z > 3) { var p1 = vsWorld(b, l, z), p2 = vsWorld(a, r, z); if (Math.abs(p2.x - p1.x) < w - 60 && Math.abs(p2.y - p1.y) < h - 60) break; z--; }
+    }
+    VS.mx = { c: c, z: z, pts: pts, pop: null };
+    vsDraw();
+  }
+  function vsDraw() {
+    var box = $('vs-map'), m = VS.mx; if (!m) return; var w = box.clientWidth || 320, h = box.clientHeight || 320, z = m.z, ctr = vsWorld(m.c.lat, m.c.lng, z);
+    var x0 = ctr.x - w / 2, y0 = ctr.y - h / 2, n = Math.pow(2, z), html = '';
+    for (var tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + w) / 256); tx++) for (var ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + h) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue; var wx = ((tx % n) + n) % n;
+      html += '<img alt="" draggable="false" referrerpolicy="no-referrer" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - x0) + 'px;top:' + Math.round(ty * 256 - y0) + 'px">';
+    }
+    m.pts.forEach(function (v, i) { var p = vsWorld(v.lat, v.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
+      html += '<button type="button" class="vs-pin" data-i="' + i + '" aria-label="' + esc(v.name + ': ' + vsMeta(v.status)[1]) + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px;background:' + vsMeta(v.status)[2] + '"></button>'; });
+    html += '<div class="vs-zm"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button></div><div class="vs-attr">© OpenStreetMap</div>';
+    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b><br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '</div>'; }
+    box.innerHTML = html;
+  }
+  (function () {
+    var box = $('vs-map'), drag = null;
+    box.addEventListener('pointerdown', function (e) { if (e.target.closest('.vs-pin,.vs-zm')) return; drag = { x: e.clientX, y: e.clientY }; try { box.setPointerCapture(e.pointerId); } catch (x) { } });
+    box.addEventListener('pointermove', function (e) { if (!drag || !VS.mx) return; var m = VS.mx, p = vsWorld(m.c.lat, m.c.lng, m.z); p.x -= e.clientX - drag.x; p.y -= e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY }; var ll = vsLL(p.x, p.y, m.z); if (isFinite(ll.lat) && ll.lat > -85 && ll.lat < 85) { m.c = ll; vsDraw(); } });
+    box.addEventListener('pointerup', function () { drag = null; }); box.addEventListener('pointercancel', function () { drag = null; });
+    box.addEventListener('wheel', function (e) { if (!VS.mx) return; e.preventDefault(); VS.mx.z = Math.max(3, Math.min(18, VS.mx.z + (e.deltaY < 0 ? 1 : -1))); vsDraw(); }, { passive: false });
+    box.addEventListener('click', function (e) { var m = VS.mx; if (!m) return; var z = e.target.closest('[data-z]'); if (z) { m.z = Math.max(3, Math.min(18, m.z + Number(z.getAttribute('data-z')))); vsDraw(); return; }
+      var pin = e.target.closest('.vs-pin'); if (pin) { m.pop = Number(pin.getAttribute('data-i')); vsDraw(); } else if (m.pop != null && !e.target.closest('.vs-pop')) { m.pop = null; vsDraw(); } });
+  })();
   $('dc-bill-btn').onclick = function () { if (!$('dc-bill').hidden) blClose(); else blOpen(); };
   $('dc-bill-close').onclick = blClose;
   function loadBill() {
@@ -1293,7 +1462,7 @@
       if (w) w.location.href = '/recipes/'; else location.href = '/recipes/';
     }).catch(function (er) { b.disabled = false; if (w) w.close(); alert(er.message || 'Не удалось открыть рецепты'); });
   };
-  $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } if (!$('dc-bill').hidden) { blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; } show('msales', false); show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
+  $('dc-admin-btn').onclick = function () { if (!$('dc-admin').hidden) { $('dc-admin-close').onclick(); return; } if (!$('dc-visits').hidden) { show('dc-visits', false); $('dc-vs-btn').textContent = 'Визиты'; } if (!$('dc-bill').hidden) { blWide(false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing'; } show('msales', false); show('dc-admin', true); show('dc-pick', false); show('dc-client', false); $('dc-admin-btn').textContent = '← Назад'; $('dc-pinbox').hidden = true; loadAdmin(); };
   $('dc-admin-close').onclick = function () { show('dc-admin', false); msShow(true); show('dc-pick', true); show('dc-adminbar', S.admin); $('dc-admin-btn').textContent = 'Администрирование'; };
   $('dc-emp').onchange = function () { if (this.value) $('dc-newname').value = flipName(this.value); };
   $('dc-add').onclick = function () {
