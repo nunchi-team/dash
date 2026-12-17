@@ -31,7 +31,8 @@
         <div class="vs-l">Найти заведения рядом (откроется Яндекс Карты)</div>
         <div class="vs-ya" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары</button><button class="dc-btn" data-q="кафе" type="button">Кафе</button></div>
         <label class="vs-l" for="vs-name">Заведение</label>
-        <input id="vs-name" type="text" maxlength="120" placeholder="Название заведения" autocomplete="off">
+        <input id="vs-name" type="text" maxlength="800" placeholder="Название заведения (можно вставить из Яндекс Карт)" autocomplete="off">
+        <div class="dc-muted" style="margin:4px 0 0">Нет в списке? В Яндекс Картах нажмите на заведение → «Поделиться» → «Копировать» и вставьте сюда. Название и ссылка разберутся сами.</div>
         <div class="vs-l">Результат визита</div>
         <div class="vs-st" id="vs-st" role="radiogroup"></div>
         <div id="vs-rswrap" hidden><label class="vs-l" for="vs-reason">Почему отказ</label><select id="vs-reason"><option value="">— не указано —</option><option value="price">Цена</option><option value="supplier">Уже есть поставщик</option><option value="format">Не их формат</option><option value="closed">Закрыто / не работает</option><option value="other">Другое</option></select></div>
@@ -475,10 +476,21 @@
     $('vs-pane-sum').innerHTML = h;
   }
   function vsSave(withGps) {
-    var name = $('vs-name').value.trim();
+    var raw = $('vs-name').value.trim(), link = '', extra = '', name = raw;
+    var mu = raw.match(/https?:\/\/\S+/);
+    if (mu) {
+      link = mu[0].replace(/[)\].,;]+$/, ''); var lines = raw.replace(mu[0], '').split(/[\r\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!/^https?:\/\/([a-z0-9-]+\.)*yandex\.(ru|com)\//i.test(link)) { vsMsg('Ссылка должна быть из Яндекс Карт (yandex.ru/maps). Или впишите просто название.', true); return; }
+      name = (lines[0] || '').slice(0, 120); extra = lines.slice(1).join(', ').slice(0, 150);
+    }
     if (name.length < 2) { vsMsg('Введите название заведения', true); return; }
+    if (name.length > 120) { name = name.slice(0, 120); }
     if (!VS.status) { vsMsg('Выберите результат визита', true); return; }
-    var p = { name: name, status: VS.status, reason: $('vs-reason').value, note: $('vs-note').value.trim(), follow: VS.status === 'later' ? $('vs-follow').value : '' };
+    var nt = $('vs-note').value.trim();
+    if (extra) nt = (nt ? nt + ' · ' : '') + 'Адрес: ' + extra;
+    if (link) nt = (nt ? nt + ' · ' : '') + 'Яндекс: ' + link;
+    if (nt.length > 500) { nt = nt.slice(0, 500); }
+    var p = { name: name, status: VS.status, reason: $('vs-reason').value, note: nt, follow: VS.status === 'later' ? $('vs-follow').value : '' };
     function send(note) {
       call0('visit_add', p, true).then(function () {
         $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; vsChips();
