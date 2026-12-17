@@ -517,7 +517,7 @@
     var x0 = ctr.x - w / 2, y0 = ctr.y - h / 2, n = Math.pow(2, z), html = '';
     for (var tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + w) / 256); tx++) for (var ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + h) / 256); ty++) {
       if (ty < 0 || ty >= n) continue; var wx = ((tx % n) + n) % n;
-      html += '<img alt="" draggable="false" referrerpolicy="no-referrer" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - x0) + 'px;top:' + Math.round(ty * 256 - y0) + 'px">';
+      html += '<img alt="" draggable="false" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - x0) + 'px;top:' + Math.round(ty * 256 - y0) + 'px">';
     }
     m.pts.forEach(function (v, i) { var p = vsWorld(v.lat, v.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
       html += '<button type="button" class="vs-pin" data-i="' + i + '" aria-label="' + esc(v.name + ': ' + vsMeta(v.status)[1]) + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px;background:' + vsMeta(v.status)[2] + '"></button>'; });
