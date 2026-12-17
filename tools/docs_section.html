@@ -224,6 +224,8 @@
 #dc-visits .vs-pl{position:absolute;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;border:2px solid #fff;background:#6a3df0;color:#fff;font-size:11px;line-height:18px;padding:0 6px;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #dc-visits .vs-me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35);z-index:4;pointer-events:none}
 #dc-visits .vs-pop button.vs-pick{margin-top:6px;padding:8px 12px;border-radius:8px;border:0;background:#6a3df0;color:#fff;font-size:14px;cursor:pointer}
+#dc-visits .vs-act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}#dc-visits .vs-danger{background:#d64545;color:#fff;border-color:#d64545}
+#dc-visits .vs-r input{width:100%;box-sizing:border-box}
 #dc-visits .vs-attr{position:absolute;right:4px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;z-index:5}
 #dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
 #dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
@@ -446,16 +448,59 @@
   }
   $('vs-tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; VS.tab = b.getAttribute('data-t'); vsPaint(); try { $('vs-tabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { } };
   $('vs-days').onchange = vsLoad; $('vs-mgr').onchange = vsPaint;
-  function vsList() {
+  var VSA = {}; try { VSA = JSON.parse(localStorage.getItem('nn_vs_addr') || '{}') || {}; } catch (e) { VSA = {}; }
+  function vsAKey(lat, lng) { return Number(lat).toFixed(4) + ',' + Number(lng).toFixed(4); }
+  function vsRev(lat, lng) {
+    return vsFetchJ('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ru&lat=' + Number(lat).toFixed(6) + '&lon=' + Number(lng).toFixed(6), { referrerPolicy: 'origin' }, 6000).then(function (j) {
+      var a = j && j.address || {}, st = a.road || a.pedestrian || a.footway || a.neighbourhood || '', hn = a.house_number || '';
+      var t = [st, hn].filter(Boolean).join(', ');
+      if (!t && j && j.display_name) t = String(j.display_name).split(',').slice(0, 2).join(',').trim();
+      return t.slice(0, 200);
+    });
+  }
+  function vsAddrOf(v) { return v.addr || (v.lat != null ? VSA[vsAKey(v.lat, v.lng)] || '' : ''); }
+  var VSQ = false;
+  function vsFillAddr(rows) {
+    if (VSQ) return; var todo = rows.filter(function (v) { return !v.addr && v.lat != null && !VSA[vsAKey(v.lat, v.lng)]; }).slice(0, 12); if (!todo.length) return; VSQ = true;
+    (function next(i) {
+      if (i >= todo.length || $('vs-pane-list').hidden) { VSQ = false; return; }
+      var v = todo[i];
+      vsRev(v.lat, v.lng).then(function (t) {
+        if (t) { VSA[vsAKey(v.lat, v.lng)] = t; try { localStorage.setItem('nn_vs_addr', JSON.stringify(VSA)); } catch (e) { }
+          if (v.by === VS.me || S.admin) { call0('visit_update', { id: v.id, addr: t }, true).then(function () { v.addr = t; }).catch(function () { }); } }
+      }).catch(function () { }).then(function () { setTimeout(function () { if (VS.tab === 'list' && !VS.edit) vsList(true); next(i + 1); }, 1100); });
+    })(0);
+  }
+  function vsList(noFill) {
     var rows = vsRows(); if (!rows.length) { $('vs-pane-list').innerHTML = '<div class="dc-muted">Пока визитов нет. Запишите первый выше.</div>'; return; }
     $('vs-pane-list').innerHTML = rows.slice(0, 300).map(function (v) {
-      var can = v.by === VS.me || S.admin;
+      var can = v.by === VS.me || S.admin, ad = vsAddrOf(v);
+      if (can && VS.edit === v.id) {
+        return '<div class="vs-r"><label class="vs-l">Название</label><input data-f="name" maxlength="120" value="' + esc(v.name) + '"><label class="vs-l">Адрес</label><input data-f="addr" maxlength="200" value="' + esc(ad) + '"><label class="vs-l">Заметка</label><input data-f="note" maxlength="500" value="' + esc(v.note || '') + '">' +
+          '<label class="vs-l">Статус</label><select data-f="status">' + VST.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === v.status ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>' +
+          '<div class="vs-act"><button class="dc-btn" type="button" data-act="save" data-id="' + esc(v.id) + '">Сохранить</button><button class="dc-btn" type="button" data-act="cancel">Отмена</button></div></div>';
+      }
       var sel = can ? '<select data-id="' + esc(v.id) + '" aria-label="Статус">' + VST.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === v.status ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>' : '';
-      return '<div class="vs-r"><b>' + esc(v.name) + '</b><div>' + vsBadge(v.status) + (v.reason ? ' · ' + esc(VRS[v.reason] || '') : '') + '</div><small>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.lat == null ? ' · без места' : '') + (v.follow ? ' · вернуться ' + esc(dmy(v.follow)) : '') + '</small>' + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + sel + '</div>';
+      var act = can ? (VS.del === v.id ? '<div class="vs-act"><button class="dc-btn vs-danger" type="button" data-act="delyes" data-id="' + esc(v.id) + '">Да, удалить</button><button class="dc-btn" type="button" data-act="cancel">Отмена</button></div>'
+        : '<div class="vs-act"><button class="dc-btn" type="button" data-act="edit" data-id="' + esc(v.id) + '">✎ Изменить</button><button class="dc-btn" type="button" data-act="del" data-id="' + esc(v.id) + '">🗑 Удалить</button></div>') : '';
+      return '<div class="vs-r"><b>' + esc(v.name) + '</b>' + (ad ? '<small>📍 ' + esc(ad) + '</small>' : '') + '<div>' + vsBadge(v.status) + (v.reason ? ' · ' + esc(VRS[v.reason] || '') : '') + '</div><small>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.lat == null ? ' · без места' : '') + (v.follow ? ' · вернуться ' + esc(dmy(v.follow)) : '') + '</small>' + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + sel + act + '</div>';
     }).join('');
+    if (!noFill) vsFillAddr(rows);
   }
   $('vs-pane-list').onchange = function (e) { var s = e.target.closest('select[data-id]'); if (!s) return;
     call0('visit_update', { id: s.getAttribute('data-id'), status: s.value }, true).then(function () { return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); }); };
+  $('vs-pane-list').onclick = function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return; var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act === 'edit') { VS.edit = id; VS.del = null; vsList(true); return; }
+    if (act === 'del') { VS.del = id; VS.edit = null; vsList(true); return; }
+    if (act === 'cancel') { VS.edit = null; VS.del = null; vsList(true); return; }
+    if (act === 'delyes') { b.disabled = true; call0('visit_delete', { id: id }, true).then(function () { VS.del = null; vsMsg('Заведение удалено из списка'); return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); b.disabled = false; }); return; }
+    if (act === 'save') {
+      var box = b.closest('.vs-r'), g = function (f) { return box.querySelector('[data-f="' + f + '"]').value; }, nm = g('name').trim();
+      if (nm.length < 2) { vsMsg('Название от 2 знаков', true); return; }
+      b.disabled = true; call0('visit_update', { id: id, name: nm, addr: g('addr').trim(), note: g('note').trim(), status: g('status') }, true).then(function () { VS.edit = null; vsMsg('Сохранено ✓'); return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); b.disabled = false; });
+    }
+  };
   function vsSum() {
     var rows = vsRows(), by = {}, tot = null;
     function mk() { return { v: 0, u: 0, talk: 0, smp: 0, agr: 0, ord: 0, back: 0, seen: {} }; }
@@ -487,13 +532,12 @@
     if (name.length > 120) { name = name.slice(0, 120); }
     if (!VS.status) { vsMsg('Выберите результат визита', true); return; }
     var nt = $('vs-note').value.trim();
-    if (extra) nt = (nt ? nt + ' · ' : '') + 'Адрес: ' + extra;
     if (link) nt = (nt ? nt + ' · ' : '') + 'Яндекс: ' + link;
     if (nt.length > 500) { nt = nt.slice(0, 500); }
-    var p = { name: name, status: VS.status, reason: $('vs-reason').value, note: nt, follow: VS.status === 'later' ? $('vs-follow').value : '' };
+    var p = { name: name, addr: extra || VS.pickAddr || '', status: VS.status, reason: $('vs-reason').value, note: nt, follow: VS.status === 'later' ? $('vs-follow').value : '' };
     function send(note) {
       call0('visit_add', p, true).then(function () {
-        $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; vsChips();
+        $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; VS.pickAddr = ''; vsChips();
         vsMsg('Записано ✓' + (note || '')); $('vs-save').disabled = $('vs-save2').disabled = false; return vsLoad();
       }).catch(function (x) { vsMsg(x.message, true); $('vs-save').disabled = $('vs-save2').disabled = false; });
     }
@@ -501,14 +545,18 @@
     if (!withGps) { send(' (без места на карте)'); return; }
     if (!navigator.geolocation) { send(' (телефон не дал определить место)'); return; }
     vsMsg('Определяю место…');
-    navigator.geolocation.getCurrentPosition(function (pos) { p.lat = pos.coords.latitude; p.lng = pos.coords.longitude; p.acc = Math.round(pos.coords.accuracy || 0); send(' (место сохранено)'); },
-      function () { send(' (место определить не удалось: разрешите геолокацию в браузере)'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    vsGetPos(function (pos) {
+      p.lat = pos.lat; p.lng = pos.lng; p.acc = pos.acc || 0;
+      if (p.addr) { send(' (место сохранено)'); return; }
+      var sent = false; function go2(t) { if (sent) return; sent = true; if (t) p.addr = t; send(' (место сохранено)'); }
+      setTimeout(function () { go2(''); }, 4500); vsRev(p.lat, p.lng).then(go2).catch(function () { go2(''); });
+    }, function () { send(' (место определить не удалось: разрешите геолокацию в браузере)'); }, 20000);
   }
   $('vs-save').onclick = function () { vsSave(true); }; $('vs-save2').onclick = function () { vsSave(false); };
   var VSW = null;
   function vsWatch() {
     if (VSW !== null || !navigator.geolocation) return;
-    VSW = navigator.geolocation.watchPosition(function (pos) { VS.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() }; },
+    VSW = navigator.geolocation.watchPosition(function (pos) { VS.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), t: Date.now() }; },
       function () {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   }
   function vsUnwatch() { if (VSW !== null && navigator.geolocation) { navigator.geolocation.clearWatch(VSW); } VSW = null; }
@@ -586,14 +634,14 @@
     }, function (e1) { return vsNom(kind, pos, rad).then(function (a) { if (a.length) return a; throw e1; }); });
   }
   function vsNearMsg(t, bad) { var e = $('vs-near-msg'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; } }
-  function vsGetPos(ok, fail) {
-    vsWatch();
-    if (VS.pos && Date.now() - VS.pos.t < 90000) { ok(VS.pos); return; }
+  function vsGetPos(ok, fail, maxAge) {
+    vsWatch(); maxAge = maxAge || 90000;
+    if (VS.pos && Date.now() - VS.pos.t < maxAge) { ok(VS.pos); return; }
     var done = false, iv, tm;
     function fin(pos) { if (done) return; done = true; clearInterval(iv); clearTimeout(tm); if (pos) ok(pos); else fail(); }
-    iv = setInterval(function () { if (VS.pos && Date.now() - VS.pos.t < 90000) fin(VS.pos); }, 300);
+    iv = setInterval(function () { if (VS.pos && Date.now() - VS.pos.t < maxAge) fin(VS.pos); }, 300);
     tm = setTimeout(function () { fin(null); }, 13000);
-    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (pp) { VS.pos = { lat: pp.coords.latitude, lng: pp.coords.longitude, t: Date.now() }; fin(VS.pos); }, function () { setTimeout(function () { fin(VS.pos && Date.now() - VS.pos.t < 90000 ? VS.pos : null); }, 1500); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (pp) { VS.pos = { lat: pp.coords.latitude, lng: pp.coords.longitude, acc: Math.round(pp.coords.accuracy || 0), t: Date.now() }; fin(VS.pos); }, function () { setTimeout(function () { fin(VS.pos && Date.now() - VS.pos.t < maxAge ? VS.pos : null); }, 1500); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
     else fin(null);
   }
   function vsNear(kind) {
@@ -610,7 +658,7 @@
     }, function () { vsNearMsg('Место не определилось: разрешите геолокацию для сайта в браузере и нажмите ещё раз.', true); });
   }
   function vsPick(i) {
-    var m = VS.mx, q = m && m.pl && m.pl[i]; if (!q) return; $('vs-name').value = q.name; VS.pickPos = null;
+    var m = VS.mx, q = m && m.pl && m.pl[i]; if (!q) return; $('vs-name').value = q.name; VS.pickAddr = q.addr || '';
     VS.tab = 'list'; vsPaint(); vsMsg('Заведение выбрано: ' + q.name + '. Выберите статус и нажмите «Записать визит».');
     try { $('vs-name').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { }
   }
@@ -638,13 +686,16 @@
       if (ty < 0 || ty >= n) continue; var wx = ((tx % n) + n) % n;
       html += '<img alt="" draggable="false" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - x0) + 'px;top:' + Math.round(ty * 256 - y0) + 'px">';
     }
+    var placed = [];
     m.pts.forEach(function (v, i) { var p = vsWorld(v.lat, v.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
+      var n = 0; placed.forEach(function (q) { if (Math.abs(q[0] - X) < 14 && Math.abs(q[1] - Y) < 14) n++; }); placed.push([X, Y]);
+      if (n) { var ang = (n - 1) * 1.047 + 0.5, rad = 16 + 12 * Math.floor((n - 1) / 6); X += Math.cos(ang) * rad; Y += Math.sin(ang) * rad; }
       html += '<button type="button" class="vs-pin" data-i="' + i + '" aria-label="' + esc(v.name + ': ' + vsMeta(v.status)[1]) + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px;background:' + vsMeta(v.status)[2] + '"></button>'; });
     if (m.me) { var pm = vsWorld(m.me.lat, m.me.lng, z); html += '<div class="vs-me" style="left:' + Math.round(pm.x - x0) + 'px;top:' + Math.round(pm.y - y0) + 'px"></div>'; }
     (m.pl || []).forEach(function (q, i) { var p = vsWorld(q.lat, q.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
       html += '<button type="button" class="vs-pl" data-p="' + i + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px">' + (z >= 16 ? esc(q.name) : '') + '</button>'; });
     html += '<div class="vs-zm"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button></div><div class="vs-attr">© OpenStreetMap</div>';
-    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b><br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '<br><a href="https://yandex.ru/maps/?pt=' + Number(v.lng).toFixed(6) + ',' + Number(v.lat).toFixed(6) + '&z=17" target="_blank" rel="noopener">Открыть в Яндекс Картах</a></div>'; }
+    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b>' + (vsAddrOf(v) ? '<br>📍 ' + esc(vsAddrOf(v)) : '') + '<br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '<br><a href="https://yandex.ru/maps/?pt=' + Number(v.lng).toFixed(6) + ',' + Number(v.lat).toFixed(6) + '&z=17" target="_blank" rel="noopener">Открыть в Яндекс Картах</a></div>'; }
     if (m.ps != null && m.pl && m.pl[m.ps]) { var q = m.pl[m.ps]; html += '<div class="vs-pop"><b>' + esc(q.name) + '</b>' + (q.addr ? '<br>' + esc(q.addr) : '') + '<br><button type="button" class="vs-pick" data-pick="' + m.ps + '">Выбрать это заведение</button></div>'; }
     box.innerHTML = html;
   }
