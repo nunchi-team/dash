@@ -418,10 +418,10 @@
     show('vs-rswrap', VS.status === 'no'); show('vs-fuwrap', VS.status === 'later');
   }
   $('vs-st').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s'); vsChips(); };
-  function vsClose() { blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
+  function vsClose() { vsUnwatch(); blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
   function vsOpen() {
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing';
-    $('dc-admin-btn').textContent = 'Администрирование'; show('dc-visits', true); $('dc-vs-btn').textContent = '← Назад'; blWide(true); vsChips(); vsLoad();
+    $('dc-admin-btn').textContent = 'Администрирование'; show('dc-visits', true); $('dc-vs-btn').textContent = '← Назад'; blWide(true); vsChips(); vsLoad(); vsWatch();
   }
   $('dc-vs-btn').onclick = function () { if (!$('dc-visits').hidden) vsClose(); else vsOpen(); };
   $('dc-vs-close').onclick = vsClose;
@@ -490,17 +490,32 @@
       function () { send(' (место определить не удалось: разрешите геолокацию в браузере)'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   }
   $('vs-save').onclick = function () { vsSave(true); }; $('vs-save2').onclick = function () { vsSave(false); };
+  var VSW = null;
+  function vsWatch() {
+    if (VSW !== null || !navigator.geolocation) return;
+    VSW = navigator.geolocation.watchPosition(function (pos) { VS.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() }; },
+      function () {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  function vsUnwatch() { if (VSW !== null && navigator.geolocation) { navigator.geolocation.clearWatch(VSW); } VSW = null; }
+  function vsYaUrl(q, pos) {
+    var u = 'https://yandex.ru/maps/?text=' + encodeURIComponent(q);
+    if (pos) return u + '&ll=' + pos.lng.toFixed(6) + '%2C' + pos.lat.toFixed(6) + '&z=16';
+    var m = VS.mx; if (m && !$('vs-pane-map').hidden) u += '&ll=' + m.c.lng.toFixed(6) + '%2C' + m.c.lat.toFixed(6) + '&z=' + Math.max(14, Math.min(17, m.z));
+    return u;
+  }
   function vsYa(q) {
-    var base = 'https://yandex.ru/maps/?text=' + encodeURIComponent(q), w = window.open('about:blank', '_blank');
-    function go(u) { if (w) { try { w.opener = null; } catch (e) {} w.location.href = u; } else { window.location.href = u; } }
-    function fallback() { var m = VS.mx, u = base; if (m && !$('vs-pane-map').hidden) u += '&ll=' + m.c.lng.toFixed(6) + '%2C' + m.c.lat.toFixed(6) + '&z=' + Math.max(14, Math.min(17, m.z)); go(u); }
-    if (!navigator.geolocation) { fallback(); return; }
-    vsMsg('Определяю, где вы находитесь…');
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      vsMsg('');
-      go(base + '&ll=' + pos.coords.longitude.toFixed(6) + '%2C' + pos.coords.latitude.toFixed(6) + '&z=16');
-    }, function () { vsMsg('Место не определилось: разрешите геолокацию для этого сайта в браузере. Открываю карту без точного места.', true); fallback(); },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    vsWatch();
+    var pos = VS.pos && Date.now() - VS.pos.t < 180000 ? VS.pos : null;
+    if (pos) { vsMsg(''); window.open(vsYaUrl(q, pos), '_blank'); return; }
+    // место ещё не определено: открываем окно сразу (чтобы не заблокировали), а адрес подставим, когда придёт GPS
+    var w = window.open('about:blank', '_blank'), done = false;
+    function go(pp) { if (done) return; done = true; var u = vsYaUrl(q, pp); vsMsg(''); if (w) { w.location.href = u; } else { window.location.href = u; } }
+    vsMsg('Определяю, где вы находитесь… (разрешите доступ к местоположению)');
+    var t = setTimeout(function () { vsMsg('Место не определилось. Открываю карту без точного места.', true); go(null); }, 9000);
+    if (!navigator.geolocation) { clearTimeout(t); go(null); return; }
+    navigator.geolocation.getCurrentPosition(function (pos2) { clearTimeout(t); VS.pos = { lat: pos2.coords.latitude, lng: pos2.coords.longitude, t: Date.now() }; go(VS.pos); },
+      function () { clearTimeout(t); vsMsg('Место не определилось: разрешите геолокацию для сайта. Открываю карту без точного места.', true); go(null); },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
   }
   Array.prototype.forEach.call(document.querySelectorAll('#dc-visits [data-ya]'), function (box) { box.onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) vsYa(b.getAttribute('data-q')); }; });
   // --- карта (плитки OpenStreetMap, без библиотек) ---
