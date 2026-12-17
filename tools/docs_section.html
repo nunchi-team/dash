@@ -491,9 +491,16 @@
   }
   $('vs-save').onclick = function () { vsSave(true); }; $('vs-save2').onclick = function () { vsSave(false); };
   function vsYa(q) {
-    var u = 'https://yandex.ru/maps/?text=' + encodeURIComponent(q), m = VS.mx;
-    if (m && !$('vs-pane-map').hidden) u += '&ll=' + m.c.lng.toFixed(6) + '%2C' + m.c.lat.toFixed(6) + '&z=' + Math.max(14, Math.min(17, m.z));
-    window.open(u, '_blank', 'noopener');
+    var base = 'https://yandex.ru/maps/?text=' + encodeURIComponent(q), w = window.open('about:blank', '_blank');
+    function go(u) { if (w) { try { w.opener = null; } catch (e) {} w.location.href = u; } else { window.location.href = u; } }
+    function fallback() { var m = VS.mx, u = base; if (m && !$('vs-pane-map').hidden) u += '&ll=' + m.c.lng.toFixed(6) + '%2C' + m.c.lat.toFixed(6) + '&z=' + Math.max(14, Math.min(17, m.z)); go(u); }
+    if (!navigator.geolocation) { fallback(); return; }
+    vsMsg('Определяю, где вы находитесь…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      vsMsg('');
+      go(base + '&ll=' + pos.coords.longitude.toFixed(6) + '%2C' + pos.coords.latitude.toFixed(6) + '&z=16');
+    }, function () { vsMsg('Место не определилось: разрешите геолокацию для этого сайта в браузере. Открываю карту без точного места.', true); fallback(); },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
   }
   Array.prototype.forEach.call(document.querySelectorAll('#dc-visits [data-ya]'), function (box) { box.onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) vsYa(b.getAttribute('data-q')); }; });
   // --- карта (плитки OpenStreetMap, без библиотек) ---
