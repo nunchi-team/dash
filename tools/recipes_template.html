@@ -192,6 +192,7 @@ select.inp { appearance: auto; }
     <nav class="lines" aria-label="Линейки">
       <button data-line="tonics" aria-pressed="true">Тоники</button>
       <button data-line="cordials" aria-pressed="false">Кордиалы</button>
+      <button data-line="stock" aria-pressed="false" title="Остатки: вся номенклатура, оба склада">Склад</button>
       <button disabled title="Скоро">Лимонады</button>
       <button disabled title="Скоро">Джин</button>
     </nav>
@@ -236,6 +237,17 @@ select.inp { appearance: auto; }
         <tbody id="tbody"></tbody>
       </table></div>
       <p class="note" id="ttkNote">Выход учитывает 2% технологических потерь. Количество сиропа и сахара считается от Brix цели; прочие ингредиенты — по норме из ТТК.</p>
+    </section>
+
+    <section id="wh" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Склад: вся номенклатура</h1><span class="sub" id="whCount"></span></div>
+      <div id="whBanner"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input id="whQ" type="search" placeholder="Найти позицию или группу" style="flex:1;min-width:200px;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit">
+        <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="whPos"> только с остатком</label>
+        <select id="whSort" style="padding:9px 10px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit"><option value="name">по названию</option><option value="group">по группе</option><option value="qty">по остатку (больше сверху)</option><option value="low">по остатку (меньше сверху)</option></select>
+      </div>
+      <div style="overflow-x:auto"><table id="whTable"><thead></thead><tbody></tbody></table></div>
     </section>
 
     <section id="newv" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -522,10 +534,12 @@ select.inp { appearance: auto; }
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var n1 = n % 10; if (n > 10 && n < 20) return c; if (n1 > 1 && n1 < 5) return b; if (n1 === 1) return a; return c; }
 
   /* ---------- экраны ---------- */
-  function view(v) { $('list').hidden = v !== 'list'; $('ttk').hidden = v !== 'ttk'; $('plan').hidden = v !== 'plan'; $('newv').hidden = v !== 'new'; window.scrollTo(0, 0); }
+  function view(v) { $('list').hidden = v !== 'list'; $('ttk').hidden = v !== 'ttk'; $('plan').hidden = v !== 'plan'; $('newv').hidden = v !== 'new'; $('wh').hidden = v !== 'wh'; window.scrollTo(0, 0); }
   function route() {
     var h = decodeURIComponent(location.hash.slice(1));
     updPlanUi();
+    Array.prototype.forEach.call(document.querySelectorAll('.lines [data-line]'), function (b) { if (b.getAttribute('data-line') === 'stock') b.setAttribute('aria-pressed', String(h === 'stock')); });
+    if (h === 'stock') { cur = null; Array.prototype.forEach.call(document.querySelectorAll('.lines [data-line]'), function (b) { if (b.getAttribute('data-line') !== 'stock') b.setAttribute('aria-pressed', 'false'); }); view('wh'); renderWh(); return; }
     if (h === 'plan') { cur = null; view('plan'); renderPlan(); return; }
     if (h === 'new') { cur = null; view('new'); openNew(); return; }
     var t = byslug(h);
@@ -542,8 +556,38 @@ select.inp { appearance: auto; }
     $('back').textContent = LINE[line].all;
   }
   Array.prototype.forEach.call(document.querySelectorAll('.lines [data-line]'), function (b) {
-    b.addEventListener('click', function () { location.hash = b.getAttribute('data-line') === 'cordials' ? 'cordials' : ''; if (D) route(); });
+    b.addEventListener('click', function () { var l = b.getAttribute('data-line'); location.hash = l === 'cordials' ? 'cordials' : l === 'stock' ? 'stock' : ''; if (D) route(); });
   });
+
+  /* ---------- склад: вся номенклатура ---------- */
+  function renderWh() {
+    var box = $('whBanner'), thead = $('whTable').tHead, body = $('whTable').tBodies[0];
+    box.replaceChildren(); thead.replaceChildren(); body.replaceChildren();
+    if (!hasStock()) { box.appendChild(el('div', { cls: 'banner bad', text: 'Остатки не загружены. Проверьте таблицу «Нунчи склад — остатки».' })); $('whCount').textContent = ''; return; }
+    var W = whs(), q = $('whQ').value.trim().toLowerCase(), onlyPos = $('whPos').checked, sort = $('whSort').value;
+    var rows = Object.keys(D.stock).map(function (n) { return { name: n, e: D.stock[n] }; }).filter(function (r) { return !r.e.src; });
+    var all = rows.length;
+    rows = rows.filter(function (r) { return (!q || (r.name + ' ' + (r.e.group || '') + ' ' + (r.e.code || '')).toLowerCase().indexOf(q) >= 0) && (!onlyPos || r.e.qty > 0); });
+    rows.sort(function (a, b) {
+      if (sort === 'qty') return (b.e.qty || 0) - (a.e.qty || 0); if (sort === 'low') return (a.e.qty || 0) - (b.e.qty || 0);
+      if (sort === 'group') return String(a.e.group || 'я').localeCompare(String(b.e.group || 'я'), 'ru') || a.name.localeCompare(b.name, 'ru');
+      return a.name.localeCompare(b.name, 'ru');
+    });
+    box.appendChild(el('div', { cls: 'banner' + (D.stockTest ? ' test' : '') }, [el('span', {}, ['Остатки на ', el('b', { text: D.stockDate || '—' }), W.length ? ' · склады: ' + W.join(', ') : '']), D.stockTest ? el('b', { text: ' ТЕСТОВЫЕ ЦИФРЫ — замените в таблице «Нунчи склад — остатки»' }) : null]));
+    $('whCount').textContent = 'Показано ' + rows.length + ' из ' + all;
+    var hr = el('tr'); ['Позиция', 'Группа'].forEach(function (h) { hr.appendChild(el('th', { text: h })); });
+    if (W.length > 1) W.forEach(function (w) { hr.appendChild(el('th', { cls: 'n', text: whShort(w) })); });
+    hr.appendChild(el('th', { cls: 'n', text: W.length > 1 ? 'Всего' : 'Остаток' })); hr.appendChild(el('th', { text: 'Ед.' })); hr.appendChild(el('th', { text: 'Код / заметка' })); thead.appendChild(hr);
+    if (!rows.length) { body.appendChild(el('tr', {}, [el('td', { text: 'Ничего не найдено', colspan: String(5 + (W.length > 1 ? W.length : 0)) })])); return; }
+    rows.forEach(function (r) {
+      var e = r.e, tr = el('tr', e.qty <= 0 ? { style: 'opacity:.6' } : {});
+      tr.appendChild(el('td', { text: r.name })); tr.appendChild(el('td', { text: e.group || '' }));
+      if (W.length > 1) W.forEach(function (w) { tr.appendChild(el('td', { cls: 'n', text: e.wh ? smart(e.wh[w] || 0) : '' })); });
+      tr.appendChild(el('td', { cls: 'n' }, [el('b', { text: smart(e.qty || 0) })])); tr.appendChild(el('td', { text: e.unit || '' }));
+      tr.appendChild(el('td', { text: [e.code, e.note].filter(Boolean).join(' · ') })); body.appendChild(tr);
+    });
+  }
+  ['whQ', 'whPos', 'whSort'].forEach(function (id) { $(id).addEventListener('input', function () { if (D && !$('wh').hidden) renderWh(); }); $(id).addEventListener('change', function () { if (D && !$('wh').hidden) renderWh(); }); });
 
   /* ---------- список ---------- */
   function renderList() {
