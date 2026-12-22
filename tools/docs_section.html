@@ -39,11 +39,13 @@
         <div id="vs-fuwrap" hidden><label class="vs-l" for="vs-follow">Когда вернуться</label><input id="vs-follow" type="date"></div>
         <label class="vs-l" for="vs-note">Заметка (необязательно)</label>
         <input id="vs-note" type="text" maxlength="500" placeholder="Кто решает, что просили, телефон">
+        <div class="vs-l">Фото меню <b style="color:#d64545">(обязательно)</b></div>
+        <div class="vs-ph"><button class="dc-btn" id="vs-photo" type="button">📷 Сфотографировать меню (страницу с напитками)</button><img id="vs-ph-img" alt="" hidden></div>
         <div class="vs-act"><button class="dc-btn vs-main" id="vs-save" type="button">📍 Записать визит (я здесь)</button><button class="dc-btn" id="vs-save2" type="button">Записать без места</button></div>
         <div class="dc-muted" id="vs-msg" role="status"></div>
       </div>
       <div class="vs-tabs" id="vs-tabs"><button class="dc-btn" data-t="list" type="button">Список</button><button class="dc-btn" data-t="map" type="button">Карта</button><button class="dc-btn" data-t="sum" type="button">Итоги</button></div>
-      <div class="vs-flt"><label>Период <select id="vs-days"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="366">год</option></select></label><label id="vs-mgrw" hidden>Менеджер <select id="vs-mgr"></select></label></div>
+      <div class="vs-flt"><label>Период <select id="vs-days"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="366">год</option></select></label><label id="vs-mgrw" hidden>Менеджер <select id="vs-mgr"></select></label><label id="vs-flw" hidden><input type="checkbox" id="vs-flagonly"> только подозрительные</label></div>
       <div id="vs-pane-list"></div>
       <div id="vs-pane-map" hidden><div style="margin:0 0 6px"><button class="dc-btn" id="vs-locate" type="button">📍 Моё место</button></div><div class="dc-muted" id="vs-near-msg" style="margin:0 0 6px"></div><div class="vs-map" id="vs-map"></div><div class="vs-leg" id="vs-leg"></div><div class="vs-ya vs-ya2" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны здесь</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни здесь</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары здесь</button><button class="dc-btn" data-yaopen="1" type="button">Открыть в Яндекс Картах</button></div></div>
       <div id="vs-pane-sum" hidden></div>
@@ -227,6 +229,19 @@
 #dc-visits .vs-act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}#dc-visits .vs-danger{background:#d64545;color:#fff;border-color:#d64545}
 #dc-visits .vs-r input{width:100%;box-sizing:border-box}
 #dc-visits .vs-acc{position:absolute;border-radius:50%;background:rgba(26,115,232,.15);border:1px solid rgba(26,115,232,.5);pointer-events:none;z-index:3}
+#vs-cam,#vs-viewer{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#vs-cam[hidden],#vs-viewer[hidden]{display:none}
+#vs-cam video,#vs-cam img,#vs-viewer img{max-width:100%;max-height:68vh;object-fit:contain;background:#111}
+#vs-cam .vsx-t,#vs-viewer .vsx-t{color:#fff;padding:10px 14px;text-align:center;font:15px/1.4 system-ui,sans-serif}
+#vs-cam .vsx-b,#vs-viewer .vsx-b{display:flex;gap:10px;padding:10px;flex-wrap:wrap;justify-content:center}
+#vs-cam .vsx-b button,#vs-viewer .vsx-b button{padding:14px 20px;border-radius:12px;border:0;font-size:16px;background:#fff;color:#000}
+#vs-cam-snap,#vs-cam-ok{background:#6a3df0!important;color:#fff!important}
+#vs-cam .vsx-f{color:#bbb;font:13px system-ui,sans-serif;padding:6px;text-align:center}
+#dc-visits .vs-ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}#dc-visits .vs-ph img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border-line)}
+#dc-visits .vs-top{display:flex;gap:10px;align-items:flex-start}#dc-visits .vs-top>div{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}#dc-visits img.vs-th{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#e5e5ea;border:1px solid var(--color-border-line);cursor:pointer;flex:none}
+#dc-visits .vs-flag{display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:10px;background:#fde8e8;color:#b42318;font-size:12.5px}
+#dc-visits .vs-bars{display:flex;align-items:flex-end;gap:3px;height:38px;margin:6px 0}#dc-visits .vs-bars i{flex:1;background:#6a3df0;border-radius:2px 2px 0 0;min-height:2px}
+#dc-visits .vs-wk{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}#dc-visits .vs-wk th,#dc-visits .vs-wk td{padding:5px 4px;border-top:1px solid var(--color-border-line);text-align:right}#dc-visits .vs-wk th:first-child,#dc-visits .vs-wk td:first-child{text-align:left}
 #dc-visits .vs-attr{position:absolute;right:4px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;z-index:5}
 #dc-visits .vs-pop{position:absolute;left:8px;bottom:22px;max-width:80%;background:#fff;color:#111;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6}
 #dc-visits .vs-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12.5px;color:var(--color-fg-muted)}
@@ -420,35 +435,83 @@
   function vsWhen(ts) { var d = new Date(ts * 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function vsBadge(c) { var m = vsMeta(c); return '<span class="vs-badge"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</span>'; }
   function vsMsg(t, bad) { var e = $('vs-msg'); e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; }
+  var VS_PLAN = 10; // цель визитов в день на менеджера
+  var VSP = { data: '' };
+  var VSF = { noloc: 'нет места на карте', acc: 'место определилось неточно', far: 'далеко от заведения', fast: 'слишком быстро переехал(а)', quick: 'визит записан слишком быстро', dupphoto: 'такое фото уже было', clock: 'часы на телефоне сильно отличаются от настоящих' };
+  function vsFlagHtml(v) { var f = v.flags || []; if (!f.length) return ''; return '<div>' + f.map(function (k) { return '<span class="vs-flag">🚩 ' + esc(VSF[k] || k) + (k === 'far' && v.dist ? ' (' + Number(v.dist) + ' м)' : '') + '</span>'; }).join('') + '</div>'; }
+  var CAM = { stream: null };
+  function vsCamStop() { if (CAM.stream) { try { CAM.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } CAM.stream = null; var v = $('vs-cam-v'); if (v) v.srcObject = null; }
+  function vsStamp(src, w, h) {
+    var sc = Math.min(1, 1280 / Math.max(w, h)), W = Math.round(w * sc), H = Math.round(h * sc), c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.drawImage(src, 0, 0, W, H);
+    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    var t = z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ' · ' + (S.name || VS.me || '') + (VS.pos ? ' · ' + VS.pos.lat.toFixed(5) + ',' + VS.pos.lng.toFixed(5) + ' ±' + (VS.pos.acc || 0) + 'м' : ' · место не определено');
+    var fs = Math.max(13, Math.round(W / 45)); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, H - fs * 1.9, W, fs * 1.9); x.fillStyle = '#fff'; x.font = fs + 'px sans-serif'; x.fillText(t, 8, H - fs * 0.6);
+    var q = 0.72, out = c.toDataURL('image/jpeg', q); while (out.length > 600000 && q > 0.4) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+    return out;
+  }
+  function vsCamUI() {
+    if ($('vs-cam')) return; var d = document.createElement('div'); d.id = 'vs-cam'; d.hidden = true;
+    d.innerHTML = '<div class="vsx-t" id="vs-cam-t">Сфотографируйте страницу меню с напитками</div><video id="vs-cam-v" playsinline muted autoplay></video><img id="vs-cam-img" alt="" hidden><div class="vsx-b"><button type="button" id="vs-cam-no">Отмена</button><button type="button" id="vs-cam-snap">Снять</button><button type="button" id="vs-cam-re" hidden>Переснять</button><button type="button" id="vs-cam-ok" hidden>Использовать</button></div><div class="vsx-f">Камера не открывается? <label style="text-decoration:underline">Снять через телефон<input type="file" id="vs-cam-file" accept="image/*" capture="environment" hidden></label></div>';
+    document.body.appendChild(d);
+    var tmp = '';
+    function mode(prev) { show('vs-cam-v', !prev); show('vs-cam-img', prev); show('vs-cam-snap', !prev); show('vs-cam-re', prev); show('vs-cam-ok', prev); }
+    $('vs-cam-no').onclick = function () { vsCamStop(); d.hidden = true; };
+    $('vs-cam-snap').onclick = function () { var v = $('vs-cam-v'); if (!v.videoWidth) { $('vs-cam-t').textContent = 'Камера ещё не готова, подождите секунду'; return; } tmp = vsStamp(v, v.videoWidth, v.videoHeight); $('vs-cam-img').src = tmp; mode(true); };
+    $('vs-cam-re').onclick = function () { tmp = ''; mode(false); };
+    $('vs-cam-ok').onclick = function () { VSP.data = tmp; $('vs-ph-img').src = tmp; show('vs-ph-img', true); $('vs-photo').textContent = '📷 Переснять фото меню'; vsCamStop(); d.hidden = true; vsMsg(''); };
+    $('vs-cam-file').onchange = function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { tmp = vsStamp(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); vsCamStop(); show('vs-cam-v', false); $('vs-cam-img').src = tmp; show('vs-cam-img', true); show('vs-cam-snap', false); show('vs-cam-re', true); show('vs-cam-ok', true); }; im.onerror = function () { $('vs-cam-t').textContent = 'Фото не открылось, попробуйте ещё раз'; }; im.src = u; e.target.value = ''; };
+    d._mode = mode;
+  }
+  function vsCamOpen() {
+    vsCamUI(); var d = $('vs-cam'); d.hidden = false; d._mode(false); $('vs-cam-t').textContent = 'Сфотографируйте страницу меню с напитками'; vsWatch();
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('vs-cam-t').textContent = 'Камера в браузере недоступна. Нажмите «Снять через телефон» внизу.'; show('vs-cam-snap', false); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (st) {
+      CAM.stream = st; var v = $('vs-cam-v'); v.srcObject = st; var pl = v.play(); if (pl && pl.catch) pl.catch(function () { });
+    }).catch(function () { $('vs-cam-t').textContent = 'Нет доступа к камере. Разрешите камеру для сайта в настройках браузера или нажмите «Снять через телефон» внизу.'; show('vs-cam-snap', false); });
+  }
+  $('vs-photo').onclick = vsCamOpen;
+  function vsViewUI() {
+    if ($('vs-viewer')) return; var d = document.createElement('div'); d.id = 'vs-viewer'; d.hidden = true;
+    d.innerHTML = '<div class="vsx-t" id="vs-viewer-t"></div><img id="vs-viewer-img" alt=""><div class="vsx-b"><button type="button" id="vs-viewer-x">Закрыть</button></div>'; document.body.appendChild(d);
+    $('vs-viewer-x').onclick = function () { d.hidden = true; var im = $('vs-viewer-img'); if (im.src && im.src.indexOf('blob:') === 0) URL.revokeObjectURL(im.src); im.removeAttribute('src'); };
+  }
+  function vsPhotoOpen(id, title) {
+    vsViewUI(); var d = $('vs-viewer'), im = $('vs-viewer-img'); d.hidden = false; $('vs-viewer-t').textContent = 'Загружаю фото…'; im.removeAttribute('src');
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'action=visit_photo&id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(S.token || '') })
+      .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || 'Фото недоступно'); }); return r.blob(); })
+      .then(function (b) { im.src = URL.createObjectURL(b); $('vs-viewer-t').textContent = title || ''; })
+      .catch(function (e) { $('vs-viewer-t').textContent = e.message || 'Фото недоступно'; });
+  }
   function vsChips() {
     $('vs-st').innerHTML = VST.filter(function (m) { return m[0] !== 'order'; }).map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('');
     show('vs-rswrap', VS.status === 'no'); show('vs-fuwrap', VS.status === 'later');
   }
   $('vs-st').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s'); vsChips(); };
-  function vsClose() { vsUnwatch(); blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
+  function vsClose() { vsUnwatch(); try { vsCamStop(); if ($('vs-cam')) $('vs-cam').hidden = true; if ($('vs-viewer')) $('vs-viewer').hidden = true; } catch (e) { } blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
   function vsOpen() {
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing';
-    $('dc-admin-btn').textContent = 'Администрирование'; show('dc-visits', true); $('dc-vs-btn').textContent = '← Назад'; blWide(true); vsChips(); vsLoad(); vsWatch();
+    $('dc-admin-btn').textContent = 'Администрирование'; show('dc-visits', true); $('dc-vs-btn').textContent = '← Назад'; blWide(true); vsChips(); vsLoad(); vsWatch(); VS.t0 = Date.now();
   }
   $('dc-vs-btn').onclick = function () { if (!$('dc-visits').hidden) vsClose(); else vsOpen(); };
   $('dc-vs-close').onclick = vsClose;
   function vsLoad() {
     return call0('visit_list', { days: $('vs-days').value }, true).then(function (r) {
       VS.rows = r.visits || []; VS.view = !!r.view_all; VS.me = r.me || '';
-      show('vs-mgrw', VS.view);
+      show('vs-mgrw', VS.view); show('vs-flw', VS.view);
       if (VS.view) { var cur = $('vs-mgr').value, names = {}; VS.rows.forEach(function (v) { names[v.by] = 1; });
         $('vs-mgr').innerHTML = '<option value="">Все</option>' + Object.keys(names).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join(''); $('vs-mgr').value = names[cur] ? cur : ''; }
       vsPaint();
     }).catch(function (x) { vsMsg(x.message, true); });
   }
-  function vsRows() { var m = VS.view ? $('vs-mgr').value : ''; return VS.rows.filter(function (v) { return !m || v.by === m; }); }
+  function vsRows() { var m = VS.view ? $('vs-mgr').value : '', fo = VS.view && $('vs-flagonly') && $('vs-flagonly').checked; return VS.rows.filter(function (v) { return (!m || v.by === m) && (!fo || (v.flags && v.flags.length)); }); }
   function vsPaint() {
     var t = VS.tab; Array.prototype.forEach.call($('vs-tabs').querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-t') === t ? 'true' : 'false'); });
     show('vs-pane-list', t === 'list'); show('vs-pane-map', t === 'map'); show('vs-pane-sum', t === 'sum');
     if (t === 'list') vsList(); else if (t === 'map') vsMapInit(); else vsSum();
   }
   $('vs-tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; VS.tab = b.getAttribute('data-t'); vsPaint(); try { $('vs-tabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { } };
-  $('vs-days').onchange = vsLoad; $('vs-mgr').onchange = vsPaint;
+  $('vs-days').onchange = vsLoad; $('vs-mgr').onchange = vsPaint; $('vs-flagonly').onchange = vsPaint; $('vs-name').addEventListener('input', function () { VS.pickLL = null; });
   var VSA = {}; try { VSA = JSON.parse(localStorage.getItem('nn_vs_addr') || '{}') || {}; } catch (e) { VSA = {}; }
   function vsAKey(lat, lng) { return Number(lat).toFixed(4) + ',' + Number(lng).toFixed(4); }
   function vsRev(lat, lng) {
@@ -472,6 +535,19 @@
       }).catch(function () { }).then(function () { setTimeout(function () { if (VS.tab === 'list' && !VS.edit) vsList(true); next(i + 1); }, 1100); });
     })(0);
   }
+  var VSTH = {}, VSIO = null;
+  function vsThumbFetch(id) {
+    if (VSTH[id]) return Promise.resolve(VSTH[id]);
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'action=visit_photo&id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(S.token || '') })
+      .then(function (r) { if (!r.ok) throw new Error('нет'); return r.blob(); }).then(function (b) { return (VSTH[id] = URL.createObjectURL(b)); });
+  }
+  function vsThumbs() {
+    var imgs = $('vs-pane-list').querySelectorAll('img.vs-th[data-ph]'); if (!imgs.length) return;
+    function load(im) { if (im.getAttribute('data-ld')) return; im.setAttribute('data-ld', '1'); vsThumbFetch(im.getAttribute('data-ph')).then(function (u) { im.src = u; }).catch(function () { im.alt = 'Фото удалено'; }); }
+    if (!('IntersectionObserver' in window)) { Array.prototype.slice.call(imgs, 0, 12).forEach(load); return; }
+    if (VSIO) VSIO.disconnect(); VSIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { load(e.target); VSIO.unobserve(e.target); } }); }, { rootMargin: '200px' });
+    Array.prototype.forEach.call(imgs, function (im) { VSIO.observe(im); });
+  }
   function vsList(noFill) {
     var rows = vsRows(); if (!rows.length) { $('vs-pane-list').innerHTML = '<div class="dc-muted">Пока визитов нет. Запишите первый выше.</div>'; return; }
     $('vs-pane-list').innerHTML = rows.slice(0, 300).map(function (v) {
@@ -482,16 +558,19 @@
           '<div class="vs-act"><button class="dc-btn" type="button" data-act="save" data-id="' + esc(v.id) + '">Сохранить</button><button class="dc-btn" type="button" data-act="cancel">Отмена</button></div></div>';
       }
       var sel = can ? '<select data-id="' + esc(v.id) + '" aria-label="Статус">' + VST.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === v.status ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>' : '';
+      var phb = v.photo ? '<button class="dc-btn" type="button" data-act="photo" data-id="' + esc(v.id) + '" data-t="' + esc(v.name) + '">📷 Фото меню</button>' : '';
       var act = can ? (VS.del === v.id ? '<div class="vs-act"><button class="dc-btn vs-danger" type="button" data-act="delyes" data-id="' + esc(v.id) + '">Да, удалить</button><button class="dc-btn" type="button" data-act="cancel">Отмена</button></div>'
-        : '<div class="vs-act"><button class="dc-btn" type="button" data-act="edit" data-id="' + esc(v.id) + '">✎ Изменить</button><button class="dc-btn" type="button" data-act="del" data-id="' + esc(v.id) + '">🗑 Удалить</button></div>') : '';
-      return '<div class="vs-r"><b>' + esc(v.name) + '</b>' + (ad ? '<small>📍 ' + esc(ad) + '</small>' : '') + '<div>' + vsBadge(v.status) + (v.reason ? ' · ' + esc(VRS[v.reason] || '') : '') + '</div><small>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.lat == null ? ' · без места' : '') + (v.follow ? ' · вернуться ' + esc(dmy(v.follow)) : '') + '</small>' + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + sel + act + '</div>';
+        : '<div class="vs-act">' + phb + '<button class="dc-btn" type="button" data-act="edit" data-id="' + esc(v.id) + '">✎ Изменить</button><button class="dc-btn" type="button" data-act="del" data-id="' + esc(v.id) + '">🗑 Удалить</button></div>') : (phb ? '<div class="vs-act">' + phb + '</div>' : '');
+      return '<div class="vs-r"><div class="vs-top">' + (v.photo ? '<img class="vs-th" alt="Фото меню" data-ph="' + esc(v.id) + '" data-t="' + esc(v.name) + '">' : '') + '<div><b>' + esc(v.name) + '</b>' + (ad ? '<small>📍 ' + esc(ad) + '</small>' : '') + '<div>' + vsBadge(v.status) + (v.reason ? ' · ' + esc(VRS[v.reason] || '') : '') + '</div><small>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.lat == null ? ' · без места' : '') + (v.follow ? ' · вернуться ' + esc(dmy(v.follow)) : '') + '</small>' + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + vsFlagHtml(v) + '</div></div>' + sel + act + '</div>';
     }).join('');
-    if (!noFill) vsFillAddr(rows);
+    vsThumbs(); if (!noFill) vsFillAddr(rows);
   }
   $('vs-pane-list').onchange = function (e) { var s = e.target.closest('select[data-id]'); if (!s) return;
     call0('visit_update', { id: s.getAttribute('data-id'), status: s.value }, true).then(function () { return vsLoad(); }).catch(function (x) { vsMsg(x.message, true); }); };
   $('vs-pane-list').onclick = function (e) {
+    var th = e.target.closest('img.vs-th'); if (th) { vsPhotoOpen(th.getAttribute('data-ph'), th.getAttribute('data-t')); return; }
     var b = e.target.closest('[data-act]'); if (!b) return; var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act === 'photo') { vsPhotoOpen(id, b.getAttribute('data-t')); return; }
     if (act === 'edit') { VS.edit = id; VS.del = null; vsList(true); return; }
     if (act === 'del') { VS.del = id; VS.edit = null; vsList(true); return; }
     if (act === 'cancel') { VS.edit = null; VS.del = null; vsList(true); return; }
@@ -514,7 +593,25 @@
     function cell(v, l) { return '<div><b>' + v + '</b><small>' + l + '</small></div>'; }
     function card(n, m) { return '<div class="vs-sm"><h4>' + esc(n) + '</h4><div class="vs-g">' + cell(m.v, 'визитов') + cell(m.u, 'новых заведений') + cell(m.talk, 'говорили с решающим') + cell(m.smp, 'проба') + cell(m.agr, 'договорились') + cell(m.ord, 'первый заказ') + cell(m.back, 'возвращены') + '</div><div class="vs-cv">Конверсия в договорённость: <b>' + pc(m.agr, m.u) + '</b> · в первый заказ: <b>' + pc(m.ord, m.u) + '</b></div></div>'; }
     var h = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ. «Возвращены» (бывшие клиенты, снова заказывают) считаются отдельно и в конверсию новых не входят.</div>';
-    h += (names.length > 1 ? card('Всего', tot) : '') + names.map(function (n) { return card(n, by[n]); }).join('');
+    function vsFun(rs) { var seen = {}, m = { v: rs.length, u: 0, talk: 0, smp: 0, agr: 0, ord: 0 }; rs.forEach(function (r) { var k = String(r.name).toLowerCase(), c = seen[k]; if (c == null || vsRank(r.status) > vsRank(c)) seen[k] = r.status; });
+      Object.keys(seen).forEach(function (k) { var st = seen[k], rk = vsRank(st); if (st === 'back') return; m.u++; if (st !== 'nolpr') m.talk++; if (rk >= 3) m.smp++; if (rk >= 4) m.agr++; if (rk >= 5) m.ord++; }); return m; }
+    function dayKey(ts) { var d = new Date(ts * 1000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    function extras(n, rs) {
+      var t0 = new Date(); t0.setHours(0, 0, 0, 0); var today = rs.filter(function (r) { return r.ts >= t0.getTime() / 1000; }).length;
+      var bars = [], mx = 1, i; for (i = 13; i >= 0; i--) { var dd = new Date(t0.getTime() - i * 86400000), key = dd.getFullYear() + '-' + (dd.getMonth() + 1) + '-' + dd.getDate(); var c = rs.filter(function (r) { return dayKey(r.ts) === key; }).length; bars.push([c, dd]); if (c > mx) mx = c; }
+      var withPh = rs.filter(function (r) { return r.photo; }), base = withPh.length ? Math.min.apply(null, withPh.map(function (r) { return r.ts; })) : 0, after = base ? rs.filter(function (r) { return r.ts >= base; }) : [];
+      var gps = after.filter(function (r) { return r.lat != null; }).length, fl = rs.filter(function (r) { return r.flags && r.flags.length; }).length;
+      var o = '<div class="vs-cv">Сегодня: <b>' + today + '</b> из ' + VS_PLAN + (today >= VS_PLAN ? ' ✓' : '') + '</div><div class="vs-bars" title="Визиты за 14 дней">' + bars.map(function (b) { return '<i style="height:' + Math.max(4, Math.round(b[0] / mx * 100)) + '%" title="' + b[1].getDate() + '.' + (b[1].getMonth() + 1) + ': ' + b[0] + '"></i>'; }).join('') + '</div><small class="dc-muted">визиты по дням, последние 14 дней</small>';
+      if (after.length) o += '<div class="vs-cv">Дисциплина: с фото меню <b>' + pc(withPh.length, after.length) + '</b> · с местом <b>' + pc(gps, after.length) + '</b> · подозрительных <b' + (fl ? ' style="color:#b42318"' : '') + '>' + fl + '</b></div>';
+      return o;
+    }
+    function weekly(rs) {
+      var wk = {}; rs.forEach(function (r) { var d = new Date(r.ts * 1000); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); var k = d.getTime(); (wk[k] = wk[k] || []).push(r); });
+      var ks = Object.keys(wk).sort(function (a, b) { return b - a; }).slice(0, 8); if (!ks.length) return '';
+      return '<h4 style="margin:12px 0 4px">По неделям</h4><div style="overflow-x:auto"><table class="vs-wk"><tr><th>Неделя с</th><th>Визитов</th><th>Новых</th><th>Проба</th><th>Договор</th><th>Заказ</th><th>Конв.</th></tr>' + ks.map(function (k) { var m = vsFun(wk[k]), d = new Date(Number(k)); return '<tr><td>' + d.getDate() + '.' + (d.getMonth() + 1) + '</td><td>' + m.v + '</td><td>' + m.u + '</td><td>' + m.smp + '</td><td>' + m.agr + '</td><td>' + m.ord + '</td><td>' + pc(m.agr, m.u) + '</td></tr>'; }).join('') + '</table></div><small class="dc-muted">«Конв.» — доля новых заведений, с которыми договорились.</small>';
+    }
+    var hx = '<div class="dc-muted">Считаем по заведениям: если в одно зашли несколько раз, берётся лучший результат. «Договорились» включает тех, кто уже сделал первый заказ. «Возвращены» (бывшие клиенты, снова заказывают) считаются отдельно и в конверсию новых не входят.</div>';
+    h = hx + (names.length > 1 ? card('Всего', tot).replace(/<\/div>$/, extras('Всего', rows) + '</div>') : '') + names.map(function (n) { return card(n, by[n]).replace(/<\/div>$/, extras(n, rows.filter(function (r) { return r.by === n; })) + '</div>'); }).join('') + weekly(rows);
     var rs = {}; rows.forEach(function (r) { if (r.status === 'no') rs[r.reason || ''] = (rs[r.reason || ''] || 0) + 1; });
     var rk = Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; });
     if (rk.length) h += '<p class="dc-muted">Причины отказов: ' + rk.map(function (k) { return esc(VRS[k] || 'не указана') + ' — ' + rs[k]; }).join(', ') + '.</p>';
@@ -535,9 +632,12 @@
     var nt = $('vs-note').value.trim();
     if (link) nt = (nt ? nt + ' · ' : '') + 'Яндекс: ' + link;
     if (nt.length > 500) { nt = nt.slice(0, 500); }
-    var p = { name: name, addr: extra || VS.pickAddr || '', status: VS.status, reason: $('vs-reason').value, note: nt, follow: VS.status === 'later' ? $('vs-follow').value : '' };
+    if (!VSP.data) { vsMsg('Сфотографируйте меню (страницу с напитками): без фото визит не записывается', true); return; }
+    var p = { ct: Math.round(Date.now() / 1000), photo: VSP.data, dur: Math.max(0, Math.round((Date.now() - (VS.t0 || Date.now())) / 1000)), vlat: VS.pickLL ? VS.pickLL.lat : '', vlng: VS.pickLL ? VS.pickLL.lng : '', name: name, addr: extra || VS.pickAddr || '', status: VS.status, reason: $('vs-reason').value, note: nt, follow: VS.status === 'later' ? $('vs-follow').value : '' };
     function send(note) {
-      call0('visit_add', p, true).then(function () {
+      call0('visit_add', p, true).then(function (res) {
+        var fl = (res && res.visit && res.visit.flags) || []; if (fl.length) note = (note || '') + ' ⚠ Отметки для РОПа: ' + fl.map(function (k) { return VSF[k] || k; }).join(', ') + '. Можете пояснить в заметке (✎ Изменить).';
+        VSP.data = ''; show('vs-ph-img', false); $('vs-photo').textContent = '📷 Сфотографировать меню (страницу с напитками)'; VS.pickLL = null; VS.t0 = Date.now();
         $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; VS.pickAddr = ''; vsChips();
         vsMsg('Записано ✓' + (note || '')); $('vs-save').disabled = $('vs-save2').disabled = false; return vsLoad();
       }).catch(function (x) { vsMsg(x.message, true); $('vs-save').disabled = $('vs-save2').disabled = false; });
@@ -675,7 +775,7 @@
   }
   $('vs-locate').onclick = vsLocate;
   function vsPick(i) {
-    var m = VS.mx, q = m && m.pl && m.pl[i]; if (!q) return; $('vs-name').value = q.name; VS.pickAddr = q.addr || '';
+    var m = VS.mx, q = m && m.pl && m.pl[i]; if (!q) return; $('vs-name').value = q.name; VS.pickAddr = q.addr || ''; VS.pickLL = { lat: q.lat, lng: q.lng };
     VS.tab = 'list'; vsPaint(); vsMsg('Заведение выбрано: ' + q.name + '. Выберите статус и нажмите «Записать визит».');
     try { $('vs-name').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { }
   }
@@ -714,7 +814,7 @@
     (m.pl || []).forEach(function (q, i) { var p = vsWorld(q.lat, q.lng, z); var X = p.x - x0, Y = p.y - y0; if (X < -20 || Y < -20 || X > w + 20 || Y > h + 20) return;
       html += '<button type="button" class="vs-pl" data-p="' + i + '" style="left:' + Math.round(X) + 'px;top:' + Math.round(Y) + 'px">' + (z >= 16 ? esc(q.name) : '') + '</button>'; });
     html += '<div class="vs-zm"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button></div><div class="vs-attr">© OpenStreetMap</div>';
-    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b>' + (vsAddrOf(v) ? '<br>📍 ' + esc(vsAddrOf(v)) : '') + '<br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '<br><a href="https://yandex.ru/maps/?pt=' + Number(v.lng).toFixed(6) + ',' + Number(v.lat).toFixed(6) + '&z=17" target="_blank" rel="noopener">Открыть в Яндекс Картах</a></div>'; }
+    if (m.pop != null && m.pts[m.pop]) { var v = m.pts[m.pop]; html += '<div class="vs-pop"><b>' + esc(v.name) + '</b>' + (vsAddrOf(v) ? '<br>📍 ' + esc(vsAddrOf(v)) : '') + (v.photo ? '<br><button type="button" class="vs-pick" data-mph="' + esc(v.id) + '" data-t="' + esc(v.name) + '">📷 Фото меню</button>' : '') + '<br>' + vsBadge(v.status) + '<br>' + esc(vsWhen(v.ts)) + ' · ' + esc(v.by) + (v.note ? '<br>' + esc(v.note) : '') + '<br><a href="https://yandex.ru/maps/?pt=' + Number(v.lng).toFixed(6) + ',' + Number(v.lat).toFixed(6) + '&z=17" target="_blank" rel="noopener">Открыть в Яндекс Картах</a></div>'; }
     if (m.ps != null && m.pl && m.pl[m.ps]) { var q = m.pl[m.ps]; html += '<div class="vs-pop"><b>' + esc(q.name) + '</b>' + (q.addr ? '<br>' + esc(q.addr) : '') + '<br><button type="button" class="vs-pick" data-pick="' + m.ps + '">Выбрать это заведение</button></div>'; }
     box.innerHTML = html;
   }
@@ -725,6 +825,7 @@
     box.addEventListener('pointerup', function () { drag = null; }); box.addEventListener('pointercancel', function () { drag = null; });
     box.addEventListener('wheel', function (e) { if (!VS.mx) return; e.preventDefault(); VS.mx.z = Math.max(3, Math.min(18, VS.mx.z + (e.deltaY < 0 ? 1 : -1))); vsDraw(); }, { passive: false });
     box.addEventListener('click', function (e) { var m = VS.mx; if (!m) return; var z = e.target.closest('[data-z]'); if (z) { m.z = Math.max(3, Math.min(18, m.z + Number(z.getAttribute('data-z')))); vsDraw(); return; }
+      var mp = e.target.closest('[data-mph]'); if (mp) { vsPhotoOpen(mp.getAttribute('data-mph'), mp.getAttribute('data-t')); return; }
       var pk = e.target.closest('[data-pick]'); if (pk) { vsPick(Number(pk.getAttribute('data-pick'))); return; }
       var pl = e.target.closest('.vs-pl'); if (pl) { m.ps = Number(pl.getAttribute('data-p')); m.pop = null; vsDraw(); return; }
       var pin = e.target.closest('.vs-pin'); if (pin) { m.pop = Number(pin.getAttribute('data-i')); m.ps = null; vsDraw(); } else if ((m.pop != null || m.ps != null) && !e.target.closest('.vs-pop')) { m.pop = null; m.ps = null; vsDraw(); } });
