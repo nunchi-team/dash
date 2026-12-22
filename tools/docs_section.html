@@ -29,6 +29,8 @@
       <h3>Визиты — холодные заведения</h3>
       <div class="vs-form">
         <button class="dc-btn dc-main vs-near1" id="vs-near" type="button">📍 Заведения рядом со мной</button>
+        <div class="vs-l" style="margin-top:8px">или посмотреть на карте:</div>
+        <div class="vs-ya" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🗺 Рестораны</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары</button><button class="dc-btn" data-q="кафе" type="button">Кафе</button></div>
         <div class="dc-muted" id="vs-nearmsg1" style="margin:4px 0 0"></div>
         <div class="vs-nl" id="vs-nearlist"></div>
         <label class="vs-l" for="vs-name">Заведение</label>
@@ -162,6 +164,7 @@
 #dc-bill .bl-pn{border:1px solid var(--color-border-line);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
 #dc-bill .bl-pn h4{margin:0 0 6px}#dc-bill .bl-pn textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);min-height:120px;margin:6px 0}
 #dc-bill .bl-prl{max-height:200px;overflow:auto;border:1px solid var(--color-border-line);border-radius:10px;padding:6px 10px;margin:6px 0}#dc-bill .bl-pri{display:block;padding:3px 0;font-size:14px}
+#dc-bill .bl-pn .dc-row{display:flex;flex-wrap:wrap;gap:6px}#dc-bill #bl-pr-pre .dc-btn{flex:1 1 44%;min-width:0;margin:0;padding:10px 8px;font-size:14px}#dc-bill .bl-pn select{max-width:100%;width:100%;box-sizing:border-box;margin:4px 0}#dc-bill .bl-pn input[type=file]{max-width:100%}
 #dc-bill .bl-pn .bl-vars code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-size:12px}
 #dc-bill .bl-pn .bl-ok{color:#2E7D32;font-size:14px;margin-top:6px}#dc-bill .bl-pn .bl-bad{color:#B4351F;font-size:14px;margin-top:6px}
 #dc-bill .bl-mg{border-top:1px solid var(--color-border-line);padding:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
