@@ -1,7 +1,7 @@
 {
- "checked": "21.12.2026 21:03",
+ "checked": "22.12.2026 03:31",
  "ok": true,
- "changed": true,
+ "changed": false,
  "stock_import": {
   "ok": true,
   "imported": true,
@@ -19,6 +19,5 @@
   "cordials": 5
  },
  "stock": 215,
- "errors": [],
- "updated": "21.12.2026 21:04"
+ "errors": []
 }
