@@ -28,20 +28,21 @@
       <button class="dc-link" id="dc-vs-close" type="button">← Назад к клиентам</button>
       <h3>Визиты — холодные заведения</h3>
       <div class="vs-form">
-        <div class="vs-l">Найти заведения рядом (откроется Яндекс Карты)</div>
-        <div class="vs-ya" data-ya="1"><button class="dc-btn" data-q="рестораны" type="button">🍽 Рестораны</button><button class="dc-btn" data-q="кофейни" type="button">☕ Кофейни</button><button class="dc-btn" data-q="бары" type="button">🍸 Бары</button><button class="dc-btn" data-q="кафе" type="button">Кафе</button></div>
+        <button class="dc-btn dc-main vs-near1" id="vs-near" type="button">📍 Заведения рядом со мной</button>
+        <div class="dc-muted" id="vs-nearmsg1" style="margin:4px 0 0"></div>
+        <div class="vs-nl" id="vs-nearlist"></div>
         <label class="vs-l" for="vs-name">Заведение</label>
-        <input id="vs-name" type="text" maxlength="800" placeholder="Название заведения (можно вставить из Яндекс Карт)" autocomplete="off">
-        <div class="dc-muted" style="margin:4px 0 0">Нет в списке? В Яндекс Картах нажмите на заведение → «Поделиться» → «Копировать» и вставьте сюда. Название и ссылка разберутся сами.</div>
+        <input id="vs-name" type="text" maxlength="800" placeholder="Название (выберите из списка выше или впишите)" autocomplete="off">
+        <details class="vs-ydet"><summary>Нет в списке? Вставить из Яндекс Карт</summary><div class="dc-muted">В Яндекс Картах нажмите на заведение → «Поделиться» → «Копировать» и вставьте в поле выше. Название и ссылка разберутся сами.</div></details>
         <div class="vs-l">Результат визита</div>
         <div class="vs-st" id="vs-st" role="radiogroup"></div>
-        <div id="vs-rswrap" hidden><label class="vs-l" for="vs-reason">Почему отказ</label><select id="vs-reason"><option value="">— не указано —</option><option value="price">Цена</option><option value="supplier">Уже есть поставщик</option><option value="format">Не их формат</option><option value="closed">Закрыто / не работает</option><option value="other">Другое</option></select></div>
-        <div id="vs-fuwrap" hidden><label class="vs-l" for="vs-follow">Когда вернуться</label><input id="vs-follow" type="date"></div>
-        <label class="vs-l" for="vs-note">Заметка (необязательно)</label>
-        <input id="vs-note" type="text" maxlength="500" placeholder="Кто решает, что просили, телефон">
+        <div id="vs-rswrap" hidden><div class="vs-l">Почему отказ (по желанию)</div><input type="hidden" id="vs-reason" value=""><div class="vs-st" id="vs-rs"></div></div>
+        <div id="vs-fuwrap" hidden><div class="vs-l">Когда вернуться</div><div class="vs-st" id="vs-fq"><button type="button" class="vs-chip" data-d="1">Завтра</button><button type="button" class="vs-chip" data-d="3">Через 3 дня</button><button type="button" class="vs-chip" data-d="7">Через неделю</button></div><input id="vs-follow" type="date"></div>
+        <button class="dc-link vs-notebtn" id="vs-notebtn" type="button">＋ Заметка: кто решает, телефон</button>
+        <input id="vs-note" type="text" maxlength="500" placeholder="Кто решает, что просили, телефон" hidden>
         <div class="vs-l">Фото меню <b style="color:#d64545">(обязательно)</b></div>
         <div class="vs-ph"><button class="dc-btn" id="vs-photo" type="button">📷 Сфотографировать меню (страницу с напитками)</button><img id="vs-ph-img" alt="" hidden></div>
-        <div class="vs-act"><button class="dc-btn vs-main" id="vs-save" type="button">📍 Записать визит (я здесь)</button><button class="dc-btn" id="vs-save2" type="button">Записать без места</button></div>
+        <div class="vs-act"><button class="dc-btn vs-main" id="vs-save" type="button">📍 Записать визит</button><button class="dc-link" id="vs-save2" type="button">записать без места</button></div>
         <div class="dc-muted" id="vs-msg" role="status"></div>
       </div>
       <div class="vs-tabs" id="vs-tabs"><button class="dc-btn" data-t="list" type="button">Список</button><button class="dc-btn" data-t="map" type="button">Карта</button><button class="dc-btn" data-t="sum" type="button">Итоги</button></div>
@@ -56,9 +57,10 @@
       <div class="dc-muted" id="bl-meta"></div>
       <div id="bl-adm" hidden>
         <div class="bl-adm" id="bl-tools">
+          <button class="dc-btn" data-p="unf" type="button">🔄 Из УНФ</button>
           <button class="dc-btn" data-p="upload" type="button">📥 Загрузить Excel</button>
           <button class="dc-btn" data-p="template" type="button">⚙️ Шаблон</button>
-          <button class="dc-btn" data-p="broadcast" type="button">📢 Сообщение всем</button>
+          <button class="dc-btn" data-p="broadcast" type="button">📢 Рассылка: праздник, акция, новинка</button>
           <button class="dc-btn" data-p="managers" type="button">👥 Менеджеры</button>
           <button class="dc-btn" data-p="clients" type="button">📋 Все клиенты</button>
           <button class="dc-btn" data-p="log" type="button">📜 История</button>
@@ -159,6 +161,7 @@
 #dc-bill .bl-adm{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}#dc-bill .bl-adm .dc-btn{margin:0}
 #dc-bill .bl-pn{border:1px solid var(--color-border-line);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
 #dc-bill .bl-pn h4{margin:0 0 6px}#dc-bill .bl-pn textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);min-height:120px;margin:6px 0}
+#dc-bill .bl-prl{max-height:200px;overflow:auto;border:1px solid var(--color-border-line);border-radius:10px;padding:6px 10px;margin:6px 0}#dc-bill .bl-pri{display:block;padding:3px 0;font-size:14px}
 #dc-bill .bl-pn .bl-vars code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-size:12px}
 #dc-bill .bl-pn .bl-ok{color:#2E7D32;font-size:14px;margin-top:6px}#dc-bill .bl-pn .bl-bad{color:#B4351F;font-size:14px;margin-top:6px}
 #dc-bill .bl-mg{border-top:1px solid var(--color-border-line);padding:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
@@ -210,7 +213,7 @@
 #dc-visits .vs-st{display:flex;flex-wrap:wrap;gap:6px}
 #dc-visits .vs-chip{border:1px solid var(--color-border-line);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;background:transparent;color:var(--color-fg);display:flex;align-items:center;gap:6px}
 #dc-visits .vs-chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-#dc-visits .vs-chip[aria-checked=true]{border-color:var(--color-fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--color-fg)}
+#dc-visits .vs-chip[aria-checked=true],#dc-visits .vs-chip[aria-pressed=true]{border-color:var(--color-fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--color-fg)}
 #dc-visits .vs-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#dc-visits .vs-act .dc-btn{margin:0}
 #dc-visits .vs-main{font-weight:600}
 #dc-visits .vs-tabs{display:flex;gap:6px;margin:6px 0}#dc-visits .vs-tabs .dc-btn{margin:0}#dc-visits .vs-tabs .dc-btn[aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 1px var(--color-fg)}
@@ -240,6 +243,8 @@
 #dc-visits .vs-ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}#dc-visits .vs-ph img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border-line)}
 #dc-visits .vs-top{display:flex;gap:10px;align-items:flex-start}#dc-visits .vs-top>div{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}#dc-visits img.vs-th{width:92px;height:64px;object-fit:cover;border-radius:8px;background:#e5e5ea;border:1px solid var(--color-border-line);cursor:pointer;flex:none}
 #dc-visits .vs-cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none;background:linear-gradient(#d32f2f,#d32f2f) center/2px 100% no-repeat,linear-gradient(#d32f2f,#d32f2f) center/100% 2px no-repeat;border:2px solid #d32f2f;border-radius:50%;z-index:5}
+  .vs-near1{width:100%;margin:0 0 6px}.vs-nl{display:grid;gap:6px;margin:6px 0}.vs-nb{display:block;text-align:left;width:100%;padding:9px 12px;border:1px solid var(--color-border-line);border-radius:12px;background:transparent;font:inherit;cursor:pointer}.vs-nb small{display:block;color:var(--color-text-muted,#777)}
+  .vs-ydet{margin:6px 0;font-size:13px}.vs-ydet summary{cursor:pointer;color:var(--color-text-muted,#777)}.vs-notebtn{margin:8px 0 0}
   .vs-flag{display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:10px;background:#fde8e8;color:#b42318;font-size:12.5px}
 #dc-visits .vs-bars{display:flex;align-items:flex-end;gap:3px;height:38px;margin:6px 0}#dc-visits .vs-bars i{flex:1;background:#6a3df0;border-radius:2px 2px 0 0;min-height:2px}
 #dc-visits .vs-wk{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}#dc-visits .vs-wk th,#dc-visits .vs-wk td{padding:5px 4px;border-top:1px solid var(--color-border-line);text-align:right}#dc-visits .vs-wk th:first-child,#dc-visits .vs-wk td:first-child{text-align:left}
@@ -484,11 +489,24 @@
       .then(function (b) { im.src = URL.createObjectURL(b); $('vs-viewer-t').textContent = title || ''; })
       .catch(function (e) { $('vs-viewer-t').textContent = e.message || 'Фото недоступно'; });
   }
+  var VSMAIN = ['no', 'later', 'sample', 'agreed'];
   function vsChips() {
-    $('vs-st').innerHTML = VST.filter(function (m) { return m[0] !== 'order'; }).map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('');
+    var more = VS.more || (VS.status && VSMAIN.indexOf(VS.status) < 0);
+    var list = VST.filter(function (m) { return m[0] !== 'order' && (more || VSMAIN.indexOf(m[0]) >= 0); });
+    $('vs-st').innerHTML = list.map(function (m) { return '<button type="button" class="vs-chip" role="radio" aria-checked="' + (VS.status === m[0]) + '" data-s="' + m[0] + '"><i style="background:' + m[2] + '"></i>' + esc(m[1]) + '</button>'; }).join('') + (more ? '' : '<button type="button" class="vs-chip vs-more" data-more="1">Ещё…</button>');
+    $('vs-rs').innerHTML = Object.keys(VRS).map(function (k) { return '<button type="button" class="vs-chip" aria-pressed="' + ($('vs-reason').value === k) + '" data-r="' + k + '">' + esc(VRS[k]) + '</button>'; }).join('');
     show('vs-rswrap', VS.status === 'no'); show('vs-fuwrap', VS.status === 'later');
   }
-  $('vs-st').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s'); vsChips(); };
+  function vsFollowDays(n) { var d = new Date(Date.now() + n * 86400000); $('vs-follow').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  $('vs-st').onclick = function (e) {
+    if (e.target.closest('[data-more]')) { VS.more = true; vsChips(); return; }
+    var b = e.target.closest('[data-s]'); if (!b) return; VS.status = b.getAttribute('data-s');
+    if (VS.status === 'later' && !$('vs-follow').value) vsFollowDays(3);
+    vsChips();
+  };
+  $('vs-rs').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; $('vs-reason').value = $('vs-reason').value === b.getAttribute('data-r') ? '' : b.getAttribute('data-r'); vsChips(); };
+  $('vs-fq').onclick = function (e) { var b = e.target.closest('[data-d]'); if (b) vsFollowDays(Number(b.getAttribute('data-d'))); };
+  $('vs-notebtn').onclick = function () { this.hidden = true; $('vs-note').hidden = false; $('vs-note').focus(); };
   function vsClose() { vsUnwatch(); try { vsCamStop(); if ($('vs-cam')) $('vs-cam').hidden = true; if ($('vs-viewer')) $('vs-viewer').hidden = true; } catch (e) { } blWide(false); show('dc-visits', false); show('dc-pick', true); msShow(true); $('dc-vs-btn').textContent = 'Визиты'; }
   function vsOpen() {
     show('dc-admin', false); show('dc-client', false); show('dc-pick', false); show('msales', false); show('dc-bill', false); $('dc-bill-btn').textContent = 'Billing';
@@ -639,7 +657,7 @@
       call0('visit_add', p, true).then(function (res) {
         var fl = (res && res.visit && res.visit.flags) || []; if (fl.length) note = (note || '') + ' ⚠ Отметки для РОПа: ' + fl.map(function (k) { return VSF[k] || k; }).join(', ') + '. Можете пояснить в заметке (✎ Изменить).';
         VSP.data = ''; show('vs-ph-img', false); $('vs-photo').textContent = '📷 Сфотографировать меню (страницу с напитками)'; VS.pickLL = null; VS.adj = null; VS.t0 = Date.now();
-        $('vs-name').value = ''; $('vs-note').value = ''; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; VS.pickAddr = ''; vsChips();
+        $('vs-name').value = ''; $('vs-note').value = ''; $('vs-note').hidden = true; $('vs-notebtn').hidden = false; VS.more = false; $('vs-reason').value = ''; $('vs-follow').value = ''; VS.status = ''; VS.pickAddr = ''; vsChips();
         vsMsg('Записано ✓' + (note || '')); $('vs-save').disabled = $('vs-save2').disabled = false; return vsLoad();
       }).catch(function (x) { vsMsg(x.message, true); $('vs-save').disabled = $('vs-save2').disabled = false; });
     }
@@ -683,7 +701,7 @@
       function () { clearTimeout(t); vsMsg('Место не определилось: разрешите геолокацию для сайта. Открываю карту без точного места.', true); go(null); },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
   }
-  var VSK = { 'рестораны': ['amenity', 'restaurant'], 'кофейни': ['amenity', 'cafe'], 'бары': ['amenity', 'bar|pub|biergarten'], 'кафе': ['amenity', 'cafe|fast_food|restaurant'] };
+  var VSK = { 'все': ['amenity', 'restaurant|cafe|fast_food|bar|pub|biergarten'], 'рестораны': ['amenity', 'restaurant'], 'кофейни': ['amenity', 'cafe'], 'бары': ['amenity', 'bar|pub|biergarten'], 'кафе': ['amenity', 'cafe|fast_food|restaurant'] };
   var VSO = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   function vsFetchJ(url, opt, ms) {
     return new Promise(function (ok, bad) {
@@ -705,7 +723,7 @@
       });
     });
   }
-  var VSN = { 'рестораны': ['restaurant'], 'кофейни': ['cafe'], 'бары': ['bar', 'pub'], 'кафе': ['cafe', 'fast food', 'restaurant'] };
+  var VSN = { 'все': ['restaurant', 'cafe', 'bar'], 'рестораны': ['restaurant'], 'кофейни': ['cafe'], 'бары': ['bar', 'pub'], 'кафе': ['cafe', 'fast food', 'restaurant'] };
   function vsNom(kind, pos, rad) {
     var terms = VSN[kind] || VSN['рестораны'], dla = rad / 111000, dln = rad / (111000 * Math.cos(pos.lat * Math.PI / 180));
     var vb = [pos.lng - dln, pos.lat + dla, pos.lng + dln, pos.lat - dla].map(function (x) { return x.toFixed(6); }).join(',');
@@ -736,6 +754,25 @@
       out.sort(function (x, y) { return x.d - y.d; }); return out.slice(0, 60);
     }, function (e1) { return vsNom(kind, pos, rad).then(function (a) { if (a.length) return a; throw e1; }); });
   }
+  function vsNear1() {
+    var m1 = $('vs-nearmsg1'), L = $('vs-nearlist'), btn = $('vs-near'); L.innerHTML = ''; m1.style.color = ''; m1.textContent = 'Определяю, где вы находитесь…'; btn.disabled = true;
+    function end() { btn.disabled = false; }
+    function bad(t) { m1.textContent = t; m1.style.color = '#d64545'; end(); }
+    vsGetPos(function (pos) {
+      m1.textContent = 'Ищу заведения рядом…';
+      vsPlaces('все', pos, 350).then(function (a) { return a.length >= 4 ? a : vsPlaces('все', pos, 900).catch(function () { return a; }); }).then(function (a) {
+        end(); a = a.slice(0, 8); VS.near = a;
+        if (!a.length) { bad('Рядом ничего не нашлось. Впишите название вручную или вставьте из Яндекс Карт.'); return; }
+        m1.textContent = 'Нажмите на нужное заведение:';
+        L.innerHTML = a.map(function (q, i) { return '<button type="button" class="vs-nb" data-n="' + i + '"><b>' + esc(q.name) + '</b><small>' + esc(q.addr || '') + (q.addr ? ' · ' : '') + Math.round(q.d / 10) * 10 + ' м</small></button>'; }).join('');
+      }).catch(function (e) { bad('Список не загрузился (' + String(e && e.message || e).slice(0, 100) + '). Попробуйте ещё раз или впишите название.'); });
+    }, function () { bad('Место не определилось: разрешите геолокацию для сайта и нажмите ещё раз.'); });
+  }
+  $('vs-near').onclick = vsNear1;
+  $('vs-nearlist').onclick = function (e) {
+    var b = e.target.closest('[data-n]'); if (!b) return; var q = (VS.near || [])[Number(b.getAttribute('data-n'))]; if (!q) return;
+    $('vs-name').value = q.name; VS.pickAddr = q.addr || ''; VS.pickLL = { lat: q.lat, lng: q.lng }; $('vs-nearlist').innerHTML = ''; $('vs-nearmsg1').style.color = ''; $('vs-nearmsg1').textContent = 'Выбрано: ' + q.name;
+  };
   function vsNearMsg(t, bad) { var e = $('vs-near-msg'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#d64545' : ''; } }
   function vsGetPos(ok, fail, maxAge) {
     vsWatch(); maxAge = maxAge || 90000;
@@ -854,7 +891,7 @@
     setErr('bl-err', ''); $('bl-list').innerHTML = '<div class="dc-muted">Загружаю…</div>';
     return call('billing').then(function (r) {
       BL.rows = r.debtors || []; BL.loaded = true; BL.native = !!r.can_manage; BL.admin = !!r.admin; BL.linkBase = r.link_base || 'https://t.me/nunchisales_bot?start=';
-      BL.managers = r.managers || []; BL.template = r.template || ''; BL.bot = r.bot || {};
+      BL.managers = r.managers || []; BL.sync = r.sync || null; BL.template = r.template || ''; BL.bot = r.bot || {};
       var meta = r.empty ? 'Данных из билинга пока нет.' : 'Данные билинга' + (r.uploaded ? ' на ' + r.uploaded : '') + (!r.native && r.pushed_at ? ', обновлено ' + dmy(r.pushed_at.slice(0, 10)) + ' ' + r.pushed_at.slice(11, 16) : '') + '.';
       $('bl-meta').textContent = meta;
       show('bl-adm', BL.admin && BL.native); show('bl-sendrow', BL.admin && BL.native);
@@ -966,7 +1003,7 @@
     Array.prototype.forEach.call($('bl-tools').querySelectorAll('button'), function (b) { b.classList.toggle('dc-main', b.getAttribute('data-p') === name); });
     if (!name) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    var fn = { upload: pUpload, template: pTemplate, broadcast: pBroadcast, managers: pManagers, clients: pClients, log: pLog, bot: pBot }[name];
+    var fn = { unf: pUnf, upload: pUpload, template: pTemplate, broadcast: pBroadcast, managers: pManagers, clients: pClients, log: pLog, bot: pBot }[name];
     if (fn && (!keep || name === 'managers')) fn(box);
   }
   function pUpload(box) {
@@ -1052,17 +1089,103 @@
         .then(function () { blMsg('Пример отправлен вам в Telegram (в личный чат с ботом)', true); }).catch(function (e) { blMsg(esc(e.message), false); });
     };
   }
+  var PROMO = [
+    ['🎄 Новый год', 'Здравствуйте, {company}! Поздравляем вас с наступающим Новым годом! Желаем полного зала, весёлых гостей и отличных вечеров. График отгрузок в праздники: [даты и часы]. Заказы на праздничные дни просим сделать до [дата]. Ваш менеджер {manager_name} {manager_phone}'],
+    ['🎁 Акция', 'Здравствуйте, {company}! Для вас специальное предложение: [что и на каких условиях] до [дата]. Подробности и заказ: {manager_name} {manager_phone}'],
+    ['✨ Новинка', 'Здравствуйте, {company}! У Nunchi новинка: [название и вкус, в двух словах]. Хотите попробовать? Напишите или позвоните: {manager_name} {manager_phone}'],
+    ['📅 График', 'Здравствуйте, {company}! Меняется график работы: [что и когда]. Если нужен заказ до этих дат, напишите: {manager_name} {manager_phone}']
+  ];
   function pBroadcast(box) {
-    box.innerHTML = '<h4>Сообщение всем привязанным клиентам</h4><div class="dc-muted">Уйдёт всем клиентам, которые подключили бота (кроме заблокировавших). Используйте для важных объявлений.</div><textarea id="bl-bt" placeholder="Текст сообщения…"></textarea>' +
-      '<button class="dc-btn dc-main" id="bl-bt-send" type="button">🚀 Отправить всем</button><div id="bl-pmsg"></div>';
+    var photo = '';
+    box.innerHTML = '<h4>Рассылка клиентам в Telegram</h4><div class="dc-muted">Получат только те, кто подключил бота и не отписался. К тексту сама добавится строка «Чтобы не получать новости, отправьте боту /stop».</div>' +
+      '<div class="dc-muted" style="margin-top:8px">Заготовки (подставьте текст в [скобках]):</div><div class="dc-row" id="bl-pr-pre">' + PROMO.map(function (x, i) { return '<button class="dc-btn" type="button" data-i="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="bl-bt" placeholder="Текст сообщения. Можно: {company} {manager_name} {manager_phone}"></textarea>' +
+      '<div class="dc-muted" style="margin-top:6px">Фото (необязательно): <input type="file" id="bl-pr-ph" accept="image/*"> <span id="bl-pr-phi"></span></div>' +
+      '<div class="dc-muted" style="margin-top:8px">Кому отправить:</div>' +
+      '<select id="bl-pr-mode"><option value="all">Всем подключённым клиентам</option><option value="debtors">Только с долгом</option><option value="nodebt">Только без долга</option><option value="manager">Клиентам одного менеджера</option><option value="ids">Выбрать клиентов вручную</option></select> ' +
+      '<select id="bl-pr-mgr" hidden>' + (BL.managers || []).map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + '</option>'; }).join('') + '</select>' +
+      '<div id="bl-pr-ids" hidden class="bl-prl"></div><div class="dc-muted" id="bl-pr-cnt" style="margin:6px 0"></div>' +
+      '<div class="dc-row"><button class="dc-btn" id="bl-pr-test" type="button">Прислать пример мне в Telegram</button><button class="dc-btn dc-main" id="bl-bt-send" type="button">🚀 Отправить</button></div><div id="bl-pmsg"></div>';
+    var chosen = {};
+    function body() { var m = $('bl-pr-mode').value; return { text: $('bl-bt').value.trim(), mode: m, manager_id: Number($('bl-pr-mgr').value || 0), ids: Object.keys(chosen).map(Number), photo: photo }; }
+    function count() {
+      var b = body(); b.dry = 1; b.photo = ''; if (!b.text) b.text = '.';
+      callJ('bill_promo', b).then(function (r) { $('bl-pr-cnt').textContent = 'Получат: ' + r.count + (r.count ? ' (' + r.names.slice(0, 5).join(', ') + (r.count > 5 ? '…' : '') + ')' : '. Некому отправлять: клиенты ещё не подключили бота'); }).catch(function (e) { $('bl-pr-cnt').textContent = e.message; });
+    }
+    $('bl-pr-pre').onclick = function (e) { var b = e.target.closest('[data-i]'); if (b) { $('bl-bt').value = PROMO[Number(b.getAttribute('data-i'))][1]; $('bl-bt').focus(); } };
+    $('bl-pr-mode').onchange = function () {
+      var m = this.value; $('bl-pr-mgr').hidden = m !== 'manager'; $('bl-pr-ids').hidden = m !== 'ids';
+      if (m === 'ids' && !$('bl-pr-ids').innerHTML) {
+        $('bl-pr-ids').innerHTML = 'Загружаю…';
+        callJ('bill_all', {}).then(function (r) {
+          var rows = (r.debtors || []).filter(function (d) { return d.status === 'linked'; });
+          $('bl-pr-ids').innerHTML = rows.length ? rows.map(function (d) { return '<label class="bl-pri"><input type="checkbox" class="bl-ck" data-id="' + d.id + '"> ' + esc(d.company) + '</label>'; }).join('') : '<div class="dc-muted">Подключённых клиентов пока нет.</div>';
+        }).catch(function (e) { $('bl-pr-ids').textContent = e.message; });
+      }
+      count();
+    };
+    $('bl-pr-mgr').onchange = count;
+    $('bl-pr-ids').onchange = function (e) { var c = e.target.closest('[data-id]'); if (!c) return; if (c.checked) chosen[c.getAttribute('data-id')] = 1; else delete chosen[c.getAttribute('data-id')]; count(); };
+    $('bl-pr-ph').onchange = function () {
+      var f = this.files && this.files[0]; photo = ''; $('bl-pr-phi').textContent = ''; if (!f) return;
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); photo = c.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(url); $('bl-pr-phi').textContent = '✓ фото готово (' + Math.round(photo.length / 1400) + ' КБ)';
+      };
+      img.onerror = function () { $('bl-pr-phi').textContent = 'Не получилось открыть фото'; };
+      img.src = url;
+    };
+    function check() {
+      var t = $('bl-bt').value.trim(); if (!t) { blMsg('Введите текст', false); return false; }
+      if (/\[[^\]]+\]/.test(t)) { blMsg('В тексте остались [скобки], замените их на свой текст', false); return false; }
+      return true;
+    }
+    $('bl-pr-test').onclick = function () {
+      if (!check()) return; var btn = this; btn.disabled = true; blMsg('Отправляю пример…', true);
+      var b = body(); b.test = 1;
+      callJ('bill_promo', b).then(function () { blMsg('Пример пришёл вам в Telegram от бота. Если всё хорошо, нажмите «Отправить».', true); }).catch(function (e) { blMsg(esc(e.message), false); }).then(function () { btn.disabled = false; });
+    };
     $('bl-bt-send').onclick = function () {
-      var t = $('bl-bt').value.trim(); if (!t) return blMsg('Введите текст', false);
-      var n = BL.rows.filter(function (d) { return d.status === 'linked'; }).length;
-      if (!confirm('ВНИМАНИЕ! Сообщение уйдёт всем привязанным клиентам. Продолжить?')) return;
-      blMsg('Отправляю…', true); this.disabled = true; var btn = this;
-      callJ('bill_broadcast', { text: t }).then(function (r) { blMsg('Отправлено: ' + r.sent + (r.blocked ? ', заблокировали бота: ' + r.blocked : ''), true); $('bl-bt').value = ''; })
+      if (!check()) return; var btn = this, b = body();
+      if (b.mode === 'ids' && !b.ids.length) { blMsg('Отметьте клиентов', false); return; }
+      if (!confirm('Отправить сообщение? ' + $('bl-pr-cnt').textContent + '\n\nОтменить отправку после нажатия нельзя.')) return;
+      btn.disabled = true; blMsg('Отправляю, это может занять минуту…', true);
+      callJ('bill_promo', b).then(function (r) { blMsg('Готово. Отправлено: ' + r.sent + (r.blocked ? ', заблокировали бота: ' + r.blocked : '') + (r.errors ? ', ошибок: ' + r.errors : ''), true); $('bl-bt').value = ''; })
         .catch(function (e) { blMsg(esc(e.message), false); }).then(function () { btn.disabled = false; });
     };
+    count();
+  }
+  function pUnf(box) {
+    var sy = BL.sync || {}, last = sy.at ? dmy(sy.at.slice(0, 10)) + ' ' + sy.at.slice(11, 16) : 'ещё не обновляли';
+    box.innerHTML = '<h4>Долги из УНФ (1С)</h4><div class="dc-muted">Берём долги покупателей прямо из 1С (только чтение), Excel не нужен. Клиенты, которые уже подключили бота, остаются подключёнными: ищем их по названию. Последнее обновление из УНФ: <b>' + esc(last) + '</b>.' + (sy.err ? ' <span style="color:#B4351F">Последняя автоматическая попытка не удалась: ' + esc(sy.err) + '</span>' : '') + '</div>' +
+      '<div class="dc-row" style="align-items:center"><label class="dc-muted">Срок оплаты по умолчанию, дней <input id="bl-un-td" type="number" min="0" max="120" value="' + (sy.term_default || 0) + '" style="width:70px"></label></div>' +
+      '<div class="dc-muted">Просрочка = сколько дней прошло с самой старой неоплаченной отгрузки минус срок оплаты из договора. Если в договоре срок не нашёлся, берётся число выше.</div>' +
+      '<div class="dc-row"><button class="dc-btn dc-main" id="bl-un-pre" type="button">1. Сравнить с текущим списком</button><button class="dc-btn" id="bl-un-go" type="button" hidden>2. Применить</button></div>' +
+      '<div id="bl-un-res"></div>' +
+      '<label class="dc-muted" style="display:block;margin-top:10px"><input type="checkbox" class="bl-ck" id="bl-un-auto"' + (sy.auto ? ' checked' : '') + (sy.ok ? '' : ' disabled') + '> Обновлять долги автоматически (раз в 3 часа, когда кто-то открывает Billing)' + (sy.ok ? '' : ' — включится после первого «Применить»') + '</label><div id="bl-pmsg"></div>';
+    function td() { return Math.max(0, Math.min(120, Number($('bl-un-td').value) || 0)); }
+    function show(r) {
+      var h = '<div class="bl-ok" style="color:inherit"><b>' + (r.applied ? 'Применено. ' : 'Сравнение (пока ничего не записано). ') + '</b>Должников в УНФ: <b>' + r.debtors + '</b>, сумма <b>' + rub(r.sum) + '</b> (в списке сейчас: ' + rub(r.before) + ').<br>Новых клиентов (их нет в вашем списке): ' + r.new + '. Сумма изменилась у: ' + r.changed + '. Погасили или пропали: ' + r.gone + '.' +
+        (r.linked_gone ? '<br><span style="color:#B4351F">С подключённым ботом и долгом сейчас, но в УНФ долга нет: ' + r.linked_gone + ' (скорее всего оплатили).</span>' : '') +
+        (r.info && r.info.term_field ? '<br>Срок оплаты берём из договоров (поле «' + esc(r.info.term_field) + '»).' : '<br>Срок оплаты в договорах не нашёлся, везде ' + td() + ' дн.') + '</div>';
+      if (r.new_names && r.new_names.length) h += '<div class="dc-muted">Новые: ' + r.new_names.map(esc).join('; ') + (r.new > r.new_names.length ? '…' : '') + '. Если это старые клиенты под другим названием, дайте мне знать до применения: у них пропадёт привязка бота.</div>';
+      h += '<div class="dc-muted" style="margin-top:6px">Для проверки глазами, самые большие изменения:</div><div style="overflow:auto"><table class="bl-t"><thead><tr><th>Клиент</th><th>Менеджер</th><th class="n">Было</th><th class="n">Стало</th><th class="n">Дни</th></tr></thead><tbody>' + (r.sample || []).map(function (x) { return '<tr><td>' + esc(x.company) + (x.new ? ' <i>(новый)</i>' : '') + '</td><td>' + esc(x.manager) + '</td><td class="n">' + rub(x.was) + '</td><td class="n">' + rub(x.total) + '</td><td class="n">' + x.days + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      $('bl-un-res').innerHTML = h;
+    }
+    var forced = false;
+    $('bl-un-pre').onclick = function () {
+      var b = this; b.disabled = true; blMsg('Читаю 1С, это занимает до минуты…', true); $('bl-un-res').innerHTML = '';
+      callJ('bill_sync_preview', { term_default: td() }).then(function (r) { blMsg('', true); show(r); show_go(true); }).catch(function (e) { blMsg(esc(e.message), false); }).then(function () { b.disabled = false; });
+    };
+    function show_go(v) { $('bl-un-go').hidden = !v; }
+    $('bl-un-go').onclick = function () {
+      var b = this; b.disabled = true; blMsg('Записываю…', true);
+      callJ('bill_sync_apply', { term_default: td(), force: forced }).then(function (r) {
+        show(r); blMsg('Долги обновлены из УНФ ✓', true); show_go(false); return loadBill();
+      }).catch(function (e) { blMsg(esc(e.message), false); if (/упал/.test(e.message)) { forced = true; b.textContent = 'Применить всё равно'; } }).then(function () { b.disabled = false; });
+    };
+    $('bl-un-auto').onchange = function () { var on = this.checked; callJ('bill_sync_auto', { on: on }).then(function () { if (BL.sync) BL.sync.auto = on; blMsg(on ? 'Автообновление включено' : 'Автообновление выключено', true); }).catch(function (e) { blMsg(esc(e.message), false); }); };
   }
   function mgRow(m) {
     var heads = (BL.managers || []).filter(function (x) { return x.is_head && x.id !== m.id; });
