@@ -1100,7 +1100,7 @@
   ];
   function pBroadcast(box) {
     var photo = '';
-    box.innerHTML = '<h4>Рассылка клиентам в Telegram</h4><div class="dc-muted">Получат только те, кто подключил бота и не отписался. К тексту сама добавится строка «Чтобы не получать новости, отправьте боту /stop».</div>' +
+    box.innerHTML = '<h4>Рассылка клиентам в Telegram</h4><div class="dc-muted">Получат только те, кто подключил бота и не отписался.</div>' +
       '<div class="dc-muted" style="margin-top:8px">Заготовки (подставьте текст в [скобках]):</div><div class="dc-row" id="bl-pr-pre">' + PROMO.map(function (x, i) { return '<button class="dc-btn" type="button" data-i="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div>' +
       '<textarea id="bl-bt" placeholder="Текст сообщения. Можно: {company} {manager_name} {manager_phone}"></textarea>' +
       '<div class="dc-muted" style="margin-top:6px">Фото (необязательно): <input type="file" id="bl-pr-ph" accept="image/*"> <span id="bl-pr-phi"></span></div>' +
