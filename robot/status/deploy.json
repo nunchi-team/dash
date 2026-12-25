@@ -1,13 +1,13 @@
 {
  "ok": false,
  "step": "робот выложен, но не читает таблицы",
- "at": "25.12.2026 20:11",
+ "at": "25.12.2026 20:45",
  "log": [
   "",
   "gRPC status details:",
   "- '@type': type.googleapis.com/google.rpc.RequestInfo",
-  "  request_id: 959158ec-edd8-4052-b4f7-4fefc0f64fe7",
-  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-25T17-10-23.310-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
+  "  request_id: adda4020-6c42-481b-b643-778d9463615e",
+  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-25T17-45-24.175-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
   "Traceback (most recent call last):",
   "  File \"<string>\", line 1, in <module>",
   "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py\", line 293, in load",
@@ -23,11 +23,11 @@
   "    raise JSONDecodeError(\"Expecting value\", s, err.value) from None",
   "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
   "YC_FOLDER_ID не похож на ID каталога, использую b1g6vsokqeducjk9l8vl",
-  "...1s...done (2s)",
+  "...1s...done (3s)",
   "...1s...done (2s)",
   "health: {\"ok\": false, \"error\": \"мост: Exception: Не удалось найти элемент с указанным идентификатором. Возможно, вы не изменяли этот элемент или не имеете прав доступа к нему.\"}",
-  "как браузер: 502 5.202802s 277b; CORS: Access-Control-Allow-Origin: *; botReady: None",
-  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"ok 0.3s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 21.2s\"}}"
+  "как браузер: 502 6.497831s 277b; CORS: Access-Control-Allow-Origin: *; botReady: None",
+  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"ok 0.4s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 1.3s\"}}"
  ],
  "url": "https://functions.yandexcloud.net/d4emu18dclf7ij3lgve1"
 }
