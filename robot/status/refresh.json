@@ -1,7 +1,7 @@
 {
- "checked": "25.12.2026 22:14",
+ "checked": "25.12.2026 23:44",
  "ok": true,
- "changed": true,
+ "changed": false,
  "stock_import": {
   "ok": false,
   "error": "мост: Exception: No item with the given ID could be found. Possibly because you have not edited this item or you do not have permission to access it."
@@ -12,6 +12,5 @@
  },
  "stock": 215,
  "stock_all": 295,
- "errors": [],
- "updated": "25.12.2026 22:14"
+ "errors": []
 }
