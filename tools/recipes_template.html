@@ -117,6 +117,19 @@ td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabul
 #whTable tbody tr:hover td:first-child { background: var(--panel); }
 body:has(#wh:not([hidden])) .top .brand small { display: none; }
 @media (max-width: 640px) { #whTable th, #whTable td { padding: 8px 7px; font-size: 13px; } #whTable tbody td:first-child, #whTable thead th:first-child { width: 142px; min-width: 142px; max-width: 142px; } #whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { width: 96px; min-width: 90px; } #whTable thead th { font-size: 10.5px; letter-spacing: .03em; } body:has(#wh:not([hidden])) .top-in { padding-top: 8px; padding-bottom: 8px; gap: 8px 14px; } body:has(#wh:not([hidden])) .tagline { display: none; } }
+/* Большие экраны (монитор): шире рабочая область, крупнее текст, склад с широкими колонками */
+@media (min-width: 1200px) {
+  .top-in, main { max-width: 1240px; }
+  body { font-size: 16px; }
+  #whTable th, #whTable td { padding: 13px 18px; font-size: 15px; }
+  #whTable thead th { font-size: 12px; padding-top: 14px; padding-bottom: 14px; }
+  #whTable td small { font-size: 12px; }
+  #whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { width: 210px; min-width: 210px; }
+  #whTable tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+  #whTable tbody tr:hover td { background: var(--panel); }
+  .whwrap { border-radius: 16px; }
+}
+@media (min-width: 1700px) { .top-in, main { max-width: 1400px; } #whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { width: 240px; min-width: 240px; } }
 tbody tr:last-child td { border-bottom: 0; }
 tr.grp td { background: var(--panel); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-top: 6px; padding-bottom: 6px; }
 tr.sweet td { background: color-mix(in srgb, var(--amber) 9%, transparent); }
