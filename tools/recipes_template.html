@@ -601,7 +601,7 @@ select.inp { appearance: auto; }
     box.appendChild(el('div', { cls: 'banner' }, [el('span', {}, ['Остатки из 1С на ', el('b', { text: A.date || '—' }), A.org ? ' · ' + A.org : '', ' · резерва в 1С нет, остаток = свободно'])]));
     $('whCount').textContent = 'Показано ' + rows.length + ' из ' + all;
     var sm = function (v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmt(v, 0) : smart(v); };
-    var unitOf = function (r) { if (r.u) return r.u; return /^(вишня|глицерин|фруктоза)/i.test(r.n) ? 'кг' : 'шт'; };
+    var unitOf = function (r) { return r.u || ''; };   // единица только из 1С
     var cell = function (v, u) {
       if (!v) return el('td', { cls: 'q z', text: '—' });
       return el('td', { cls: 'q', style: v < 0 ? 'color:#c0392b' : '' }, [el('b', { text: sm(v) }), el('span', { text: u })]);

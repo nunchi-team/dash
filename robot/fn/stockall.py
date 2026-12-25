@@ -1,7 +1,7 @@
 """Вкладка «Склад» сайта рецептов: вся номенклатура как в отчёте 1С «Остатки» (Итого / Основной / Тихвин).
 Берёт данные прямо из 1С (через наш сервер), без Google-таблицы. На ТТК и расчёты рецептов не влияет."""
 import datetime, json, os
-from stockimport import norm, wh_label, raw_unit, WH_ORDER, MSK
+from stockimport import norm, wh_label, WH_ORDER, MSK
 
 _VIEW = json.load(open(os.path.join(os.path.dirname(__file__), "stock_view.json"), encoding="utf-8"))
 HIDE = set(_VIEW.get("hide", []))
@@ -35,7 +35,7 @@ def build_all(d1c):
             if k not in SHOW_ZERO or k in seen:
                 continue
         seen.add(k)
-        rows.append(dict(n=norm(it.get("name")), c=it.get("code") or "", u=raw_unit(norm(it.get("name"))) or "",
+        rows.append(dict(n=norm(it.get("name")), c=it.get("code") or "", u=str(it.get("unit") or "").strip(),   # единица — только из 1С
                          t=total, w={a: round(b, 3) for a, b in merged.items()}))
     rows.sort(key=lambda r: r["n"].lower())
     tot = {"t": round(sum(r["t"] for r in rows), 2)}

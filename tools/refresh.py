@@ -36,7 +36,7 @@ h = hashlib.sha256((json.dumps(core, sort_keys=True, ensure_ascii=False) + robot
 old = open(hash_path).read().strip() if os.path.exists(hash_path) else ""
 counts = {l["key"]: len(l["recipes"]) for l in data["lines"]}
 if h == old:
-    status(ok=True, changed=False, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), errors=data["errors"])
+    status(ok=True, changed=False, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), stock_all_units=sum(1 for r in (data.get("stockAll") or {}).get("rows", []) if r.get("u")), errors=data["errors"])
     print("без изменений"); sys.exit(0)
 
 data["live"] = False
@@ -45,5 +45,5 @@ json.dump(data, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_recipes_page.py"), tmp, os.path.join(ROOT, "recipes", "index.html")], check=True)
 os.remove(tmp)
 open(hash_path, "w").write(h)
-status(ok=True, changed=True, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), errors=data["errors"], updated=data["updated"])
+status(ok=True, changed=True, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), stock_all_units=sum(1 for r in (data.get("stockAll") or {}).get("rows", []) if r.get("u")), errors=data["errors"], updated=data["updated"])
 print("страница обновлена", counts)
