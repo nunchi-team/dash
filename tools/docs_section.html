@@ -141,6 +141,7 @@
 .ms-gs{margin-left:auto;text-align:right;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
 .ms-gs b{font-size:1rem;color:var(--color-fg)}
 .ms-gs small{font-size:11.5px;color:var(--color-fg-muted)}
+.ms-stm{margin-left:14px!important;padding-left:12px;border-left:1px solid var(--color-border,#444)}
 @media (max-width:700px){
 #dash-root .mb .grp > .gh{flex-wrap:wrap;row-gap:4px}
 #dash-root .mb .grp > .gh .gn{flex:1 1 auto;min-width:0}
@@ -1289,7 +1290,7 @@
     var cards = document.querySelectorAll('.mgr .mg[data-m]');
     if (MSOBS) MSOBS.disconnect();
     for (var i = 0; i < cards.length; i++) {
-      var c = cards[i], old = c.querySelector('.ms-gs'); if (old) old.parentNode.removeChild(old);
+      var c = cards[i]; c.querySelectorAll('.ms-gs').forEach(function (o) { o.parentNode.removeChild(o); });
       if (!SALES) continue;
       var nm = c.getAttribute('data-m') || '';
       if (!S.admin) { if (/боссы/i.test(nm)) continue; if (!S.rop && nkey(nm) !== nkey(S.name)) continue; }
@@ -1298,6 +1299,15 @@
       d.title = a.orders + ' ' + plural(a.orders, 'заказ', 'заказа', 'заказов') + ' · ' + a.points + ' ' + plural(a.points, 'точка', 'точки', 'точек');
       d.innerHTML = '<b>' + rub(a.sum) + '</b><small>' + monthName(SALES.prev_month).split(' ')[0] + ' ' + rub(a.prev_sum) + '</small>';
       var gc = gh.querySelector('.gc'); gh.insertBefore(d, gc || null);
+      if (S.admin && /боссы/i.test(nm)) {   // СТМ (С-Импортс, ВкусВилл) отдельной плашкой: видят только Аверин и Хаушабо
+        var st = null; (SALES.managers || []).forEach(function (m) { if (/^СТМ/i.test(m.name)) st = m; });
+        if (st) {
+          var e = document.createElement('span'); e.className = 'ms-gs ms-stm';
+          e.title = 'СТМ: ' + st.orders + ' ' + plural(st.orders, 'заказ', 'заказа', 'заказов');
+          e.innerHTML = '<small>СТМ</small><b>' + rub(st.sum) + '</b><small>' + monthName(SALES.prev_month).split(' ')[0] + ' ' + rub(st.prev_sum) + '</small>';
+          gh.insertBefore(e, gc || null);
+        }
+      }
     }
     var root = document.querySelector('.mgr');
     if (root && window.MutationObserver) { if (!MSOBS) MSOBS = new MutationObserver(function () { clearTimeout(paintCards._t); paintCards._t = setTimeout(paintCards, 50); }); MSOBS.observe(root, { childList: true, subtree: true }); }
