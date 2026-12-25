@@ -14,6 +14,8 @@ samples = {}
 try:
     samples = B.api_export('probe', pw)
     samples['print_sample'] = B.api_export('sample', pw)
+    samples['sales_dec'] = B.api_export('sales&from=2026-12-01&to=2026-12-31', pw)
+    samples['sales_nov'] = B.api_export('sales&from=2026-11-01&to=2026-11-30', pw)
 except Exception as e:
     samples = {'ОШИБКА': str(e)[:300]}
 # названия полей (без данных) — открыто; сами записи — только зашифрованно
