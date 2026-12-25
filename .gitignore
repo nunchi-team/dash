@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+robot/status/metadata.json
+robot/status/test_add.json
+robot/status/drive_list.json

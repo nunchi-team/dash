@@ -15,6 +15,9 @@ for k in ("YC_SA_KEY", "BRIDGE_URL", "BRIDGE_KEY", "RECIPES_PASSWORD", "STOCK_KE
     v = os.environ.get(k, "")
     if len(v) > 4: txt = txt.replace(v, "***")
 lines = [l for l in txt.splitlines() if "private_key" not in l and "BEGIN" not in l][-25:]
+import re
+lines = [re.sub(r"(b1g[a-z0-9]{15,}|aje[a-z0-9]{15,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", "…", l) for l in lines]
+if ok: lines = []   # при успехе подробный журнал в открытый репозиторий не кладём
 st = dict(ok=ok, step=step, at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"), log=lines)
 try: st.update(json.loads(extra))
 except Exception: st["extra"] = extra[:300]
@@ -103,7 +106,6 @@ PWJSON=$(python3 -c 'import json,os;print(json.dumps({"action":"data","pw":os.en
 BROWSER=$(curl -s -m 60 -o /tmp/data.json -D /tmp/hdr.txt -w '%{http_code} %{time_total}s %{size_download}b' -X POST "$URL" \
   -H 'Origin: https://team.nunchidrink.ru' -H 'Content-Type: text/plain' --data "$PWJSON")
 echo "как браузер: $BROWSER; CORS: $(grep -i '^access-control-allow-origin' /tmp/hdr.txt | tr -d '\r'); botReady: $(python3 -c 'import json;print(json.load(open("/tmp/data.json")).get("data",{}).get("botReady"))' 2>&1)" >>"$LOG"
-echo "сеть из облака: $(curl -s -m 60 -X POST "$URL" -d '{"action":"tgcheck"}')" >>"$LOG"
 if echo "$HEALTH" | grep -q '"ok": true'; then
   write_status true "готово" "{\"url\": \"$URL\", \"health\": $HEALTH}"
 else
