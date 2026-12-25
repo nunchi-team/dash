@@ -1274,7 +1274,7 @@
   // ---- плашки продаж в карточках менеджеров (над списком «Кому звонить») ----
   var SALES = null, MSOBS = null;
   function nkey(n) { var w = String(n || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).slice(0, 2); w.sort(); return w.join(' '); }
-  var BOSS_KEYS = { 'артем аверин': 1, 'сергей хаушабо': 1 };
+  var BOSS_KEYS = { 'аверин артем': 1, 'артем аверин': 1, 'сергей хаушабо': 1, 'боссы нунчи': 1 };
   function cardSales(card) {
     var nm = card.getAttribute('data-m') || '', k = nkey(nm), mine = SALES.managers || [], acc = null;
     function add(m) { acc = acc || { orders: 0, points: 0, sum: 0, prev_sum: 0 }; acc.orders += m.orders; acc.points += m.points; acc.sum += m.sum; acc.prev_sum += m.prev_sum; }
