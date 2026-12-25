@@ -105,11 +105,18 @@ td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabul
 #whTable thead tr:first-child th { top: 0; }
 #whTable tbody td:first-child, #whTable thead tr:first-child th:first-child { position: sticky; left: 0; background: var(--bg); z-index: 2; min-width: 140px; max-width: 42vw; box-shadow: 1px 0 0 var(--line); }
 #whTable thead tr:first-child th:first-child { z-index: 4; }
-#whTable td small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-#whTable thead th[colspan] { border-left: 1px solid var(--line); }
-#whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { border-left: 1px solid var(--line); min-width: 96px; }
+#whTable td { vertical-align: middle; line-height: 1.3; }
+#whTable td small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; letter-spacing: .02em; }
+#whTable thead th { box-shadow: 0 1px 0 var(--line); border-bottom: 0; }
+#whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { border-left: 1px solid var(--line); width: 112px; min-width: 104px; text-align: center; }
+#whTable td.q { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#whTable td.q b { font-weight: 650; font-size: 1.04em; }
+#whTable td.q span { color: var(--muted); font-size: .78em; margin-left: 3px; font-weight: 500; }
+#whTable td.q.z { color: var(--muted); opacity: .45; }
+#whTable tbody tr:hover td { background: var(--panel); }
+#whTable tbody tr:hover td:first-child { background: var(--panel); }
 body:has(#wh:not([hidden])) .top .brand small { display: none; }
-@media (max-width: 640px) { #whTable th, #whTable td { padding: 8px 8px; font-size: 13px; } body:has(#wh:not([hidden])) .top-in { padding-top: 8px; padding-bottom: 8px; gap: 8px 14px; } body:has(#wh:not([hidden])) .tagline { display: none; } }
+@media (max-width: 640px) { #whTable th, #whTable td { padding: 8px 7px; font-size: 13px; } #whTable tbody td:first-child, #whTable thead th:first-child { width: 142px; min-width: 142px; max-width: 142px; } #whTable tbody td:not(:first-child), #whTable thead th:not(:first-child) { width: 96px; min-width: 90px; } #whTable thead th { font-size: 10.5px; letter-spacing: .03em; } body:has(#wh:not([hidden])) .top-in { padding-top: 8px; padding-bottom: 8px; gap: 8px 14px; } body:has(#wh:not([hidden])) .tagline { display: none; } }
 tbody tr:last-child td { border-bottom: 0; }
 tr.grp td { background: var(--panel); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-top: 6px; padding-bottom: 6px; }
 tr.sweet td { background: color-mix(in srgb, var(--amber) 9%, transparent); }
@@ -594,16 +601,20 @@ select.inp { appearance: auto; }
     box.appendChild(el('div', { cls: 'banner' }, [el('span', {}, ['Остатки из 1С на ', el('b', { text: A.date || '—' }), A.org ? ' · ' + A.org : '', ' · резерва в 1С нет, остаток = свободно'])]));
     $('whCount').textContent = 'Показано ' + rows.length + ' из ' + all;
     var sm = function (v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmt(v, 0) : smart(v); };
-    var cell = function (v) { return el('td', { cls: 'n', style: v < 0 ? 'color:#c0392b;font-weight:600' : (v ? 'font-weight:600' : 'opacity:.35') }, [document.createTextNode(v ? sm(v) : '')]); };
+    var unitOf = function (r) { if (r.u) return r.u; return /^(вишня|глицерин|фруктоза)/i.test(r.n) ? 'кг' : 'шт'; };
+    var cell = function (v, u) {
+      if (!v) return el('td', { cls: 'q z', text: '—' });
+      return el('td', { cls: 'q', style: v < 0 ? 'color:#c0392b' : '' }, [el('b', { text: sm(v) }), el('span', { text: u })]);
+    };
     var h1 = el('tr');
     h1.appendChild(el('th', { text: 'Номенклатура' }));
-    W.forEach(function (w) { h1.appendChild(el('th', { cls: 'n', text: whShort(w), title: w })); });
+    W.forEach(function (w) { h1.appendChild(el('th', { text: whShort(w), title: w })); });
     thead.appendChild(h1);
     if (!rows.length) { body.appendChild(el('tr', {}, [el('td', { text: 'Ничего не найдено', colspan: String(1 + W.length) })])); whFit(); return; }
     rows.forEach(function (r) {
       var tr = el('tr');
       tr.appendChild(el('td', {}, [r.n, el('small', { text: r.c || '' })]));
-      W.forEach(function (w) { tr.appendChild(cell((r.w && r.w[w]) || 0)); });
+      var u = unitOf(r); W.forEach(function (w) { tr.appendChild(cell((r.w && r.w[w]) || 0, u)); });
       body.appendChild(tr);
     });
     whFit();
