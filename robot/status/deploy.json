@@ -1,13 +1,13 @@
 {
  "ok": false,
  "step": "робот выложен, но не читает таблицы",
- "at": "25.12.2026 20:06",
+ "at": "25.12.2026 20:11",
  "log": [
   "",
   "gRPC status details:",
   "- '@type': type.googleapis.com/google.rpc.RequestInfo",
-  "  request_id: 77987fea-384f-4095-8956-787953f3eb38",
-  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-25T17-05-36.394-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
+  "  request_id: 959158ec-edd8-4052-b4f7-4fefc0f64fe7",
+  "If you are going to ask for help of cloud support, please send the following trace file: /home/runner/.config/yandex-cloud/logs/2026-12-25T17-10-23.310-yc_iam_service-account_get_aject6749kvfqvd0e8bo.txt",
   "Traceback (most recent call last):",
   "  File \"<string>\", line 1, in <module>",
   "  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py\", line 293, in load",
@@ -26,8 +26,8 @@
   "...1s...done (2s)",
   "...1s...done (2s)",
   "health: {\"ok\": false, \"error\": \"мост: Exception: Не удалось найти элемент с указанным идентификатором. Возможно, вы не изменяли этот элемент или не имеете прав доступа к нему.\"}",
-  "как браузер: 502 4.575084s 277b; CORS: Access-Control-Allow-Origin: *; botReady: None",
-  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"ok 0.4s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 1.2s\"}}"
+  "как браузер: 502 5.202802s 277b; CORS: Access-Control-Allow-Origin: *; botReady: None",
+  "сеть из облака: {\"ok\": true, \"net\": {\"https://api.telegram.org\": \"ok 0.3s\", \"https://ya.ru\": \"ok 0.2s\", \"https://script.google.com\": \"ok 21.2s\"}}"
  ],
  "url": "https://functions.yandexcloud.net/d4emu18dclf7ij3lgve1"
 }
