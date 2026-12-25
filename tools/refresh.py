@@ -27,14 +27,16 @@ except Exception as e:
     print("ошибка:", e); sys.exit(0)
 
 robot_url = json.load(open(ep_path)).get("url", "") if os.path.exists(ep_path) else ""
-core = {k: v for k, v in data.items() if k not in ("updated", "live")}
+core = {k: v for k, v in data.items() if k not in ("updated", "live", "stockDate")}
+if "stockAll" in core:   # время выгрузки не считаем изменением, иначе страница пересобиралась бы каждые 30 минут
+    core["stockAll"] = {k: v for k, v in core["stockAll"].items() if k != "date"}
 core["lines"] = [{k: v for k, v in l.items() if k != "modified"} for l in data["lines"]]
 tpl = open(os.path.join(ROOT, "tools", "recipes_template.html"), encoding="utf-8").read()
 h = hashlib.sha256((json.dumps(core, sort_keys=True, ensure_ascii=False) + robot_url + tpl).encode()).hexdigest()
 old = open(hash_path).read().strip() if os.path.exists(hash_path) else ""
 counts = {l["key"]: len(l["recipes"]) for l in data["lines"]}
 if h == old:
-    status(ok=True, changed=False, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), errors=data["errors"])
+    status(ok=True, changed=False, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), errors=data["errors"])
     print("без изменений"); sys.exit(0)
 
 data["live"] = False
@@ -43,5 +45,5 @@ json.dump(data, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_recipes_page.py"), tmp, os.path.join(ROOT, "recipes", "index.html")], check=True)
 os.remove(tmp)
 open(hash_path, "w").write(h)
-status(ok=True, changed=True, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), errors=data["errors"], updated=data["updated"])
+status(ok=True, changed=True, stock_import=imp, lines=counts, stock=len(data.get("stock", {})), stock_all=len((data.get("stockAll") or {}).get("rows", [])), errors=data["errors"], updated=data["updated"])
 print("страница обновлена", counts)

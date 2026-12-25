@@ -36,22 +36,63 @@ def bridge(ops, timeout=25):
     return res["results"]
 
 
+def _memory_stock(lines_info):
+    """Таблицы склада нет или она не читается → остатки сырья для ТТК берём прямо из 1С (без записи в таблицу)."""
+    d1c = stockimport.fetch_1c()
+    if not d1c:
+        raise RuntimeError("1С не ответила")
+    rep = stockimport.report_from_1c(d1c)
+    whs, items = stockimport.parse_report(rep["values"])
+    refs, used = {}, {}
+    for ref, recs in lines_info:
+        for n, v in ref.items():
+            refs.setdefault(n, v)
+        for rec in recs:
+            for ing in rec["items"]:
+                if not ing.get("auto") and ing["name"]:
+                    used.setdefault(ing["name"], []).append(rec["name"])
+    hdr, rows = stockimport.build_stock_rows(whs, items, {}, refs, None)
+    ulow = {n.lower(): n for n in used}
+    for r in rows:
+        n = ulow.get(r[0].lower())
+        have = [a.strip() for a in str(r[5]).split(";") if a.strip()]
+        if n and n != r[0] and n not in have:
+            r[5] = "; ".join(have + [n])
+    stamp = datetime.datetime.now(MSK).strftime("%d.%m.%Y %H:%M")
+    vals = [["Нунчи — остатки сырья на складе (из 1С)"], ["Дата остатков", stamp, "", "1С (прямое подключение)"], [], hdr] + rows
+    return parse_stock(vals), d1c
+
+
 def build_data():
-    ops = [{"action": "read", "id": sid} for _, _, sid in LINES] + [{"action": "read", "id": STOCK_ID}]
+    ops = [{"action": "read", "id": sid} for _, _, sid in LINES]
     res = bridge(ops)
     lines, errors = [], []
+    info = []
     for (key, title, sid), r in zip(LINES, res):
         try:
             d = parse_ttk(r["values"])
             lines.append(dict(key=key, title=title, recipes=d["tonics"], ref=d["ref"], modified=r.get("modified")))
+            info.append((d["ref"], d["tonics"]))
         except Exception as e:  # одна сломанная таблица не роняет весь сайт
             errors.append(f"{title}: таблица не разобралась ({e})")
             lines.append(dict(key=key, title=title, recipes=[], ref={}, error=str(e)))
     data = dict(lines=lines, updated=datetime.datetime.now(MSK).strftime("%d.%m.%Y %H:%M"), live=True, errors=errors)
-    try:
-        data.update(parse_stock(res[-1]["values"]))
+    d1c = None
+    try:   # остатки для ТТК: таблица склада, а если её нет — напрямую из 1С
+        data.update(parse_stock(bridge([{"action": "read", "id": STOCK_ID}])[0]["values"]))
     except Exception as e:
-        errors.append(f"Склад: таблица не разобралась ({e})")
+        try:
+            st, d1c = _memory_stock(info)
+            data.update(st)
+        except Exception as e2:
+            errors.append(f"Склад: таблица не читается ({str(e)[:80]}), 1С тоже ({e2})")
+    try:   # вкладка «Склад»: вся номенклатура прямо из 1С
+        d1c = d1c or stockimport.fetch_1c()
+        if d1c:
+            import stockall
+            data["stockAll"] = stockall.build_all(d1c)
+    except Exception as e:
+        errors.append(f"Вкладка «Склад»: {e}")
     return data
 
 
