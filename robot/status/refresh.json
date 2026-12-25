@@ -1,5 +1,5 @@
 {
- "checked": "26.12.2026 01:35",
+ "checked": "26.12.2026 01:51",
  "ok": true,
  "changed": true,
  "stock_import": {
@@ -12,7 +12,7 @@
  },
  "stock": 215,
  "stock_all": 295,
- "stock_all_units": 0,
+ "stock_all_units": 295,
  "errors": [],
- "updated": "26.12.2026 01:36"
+ "updated": "26.12.2026 01:51"
 }
