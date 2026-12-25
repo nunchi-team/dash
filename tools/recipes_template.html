@@ -98,6 +98,19 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 800; white-space: nowrap; }
 td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Склад: рамка таблицы прилипает под шапкой сайта; внутри неё шапка таблицы и колонка с названием не уезжают */
+.whwrap { position: sticky; top: var(--tophh, 120px); overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100dvh - var(--tophh, 120px) - 12px); border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#whTable { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+#whTable thead th { position: sticky; background: var(--bg); z-index: 3; border-bottom: 1px solid var(--line); }
+#whTable thead tr:first-child th { top: 0; }
+#whTable thead tr:nth-child(2) th { top: var(--wh1, 34px); }
+#whTable tbody td:first-child, #whTable thead tr:first-child th:first-child { position: sticky; left: 0; background: var(--bg); z-index: 2; min-width: 140px; max-width: 42vw; box-shadow: 1px 0 0 var(--line); }
+#whTable thead tr:first-child th:first-child { z-index: 4; }
+#whTable td small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+#whTable thead th[colspan] { border-left: 1px solid var(--line); }
+#whTable tbody td:nth-child(even) { border-left: 1px solid var(--line); }
+body:has(#wh:not([hidden])) .top .brand small { display: none; }
+@media (max-width: 640px) { #whTable th, #whTable td { padding: 8px 8px; font-size: 13px; } body:has(#wh:not([hidden])) .top-in { padding-top: 8px; padding-bottom: 8px; gap: 8px 14px; } body:has(#wh:not([hidden])) .tagline { display: none; } }
 tbody tr:last-child td { border-bottom: 0; }
 tr.grp td { background: var(--panel); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-top: 6px; padding-bottom: 6px; }
 tr.sweet td { background: color-mix(in srgb, var(--amber) 9%, transparent); }
@@ -247,7 +260,8 @@ select.inp { appearance: auto; }
         <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="whPos"> только с остатком</label>
         <select id="whSort" style="padding:9px 10px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit"><option value="name">по названию</option><option value="group">по коду</option><option value="qty">по остатку (больше сверху)</option><option value="low">по остатку (меньше сверху)</option></select>
       </div>
-      <div style="overflow-x:auto"><table id="whTable"><thead></thead><tbody></tbody></table></div>
+      <div id="whWrap" class="whwrap"><table id="whTable"><thead></thead><tbody></tbody></table></div>
+      <div aria-hidden="true" style="height:70dvh"></div>
     </section>
 
     <section id="newv" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -560,6 +574,14 @@ select.inp { appearance: auto; }
   });
 
   /* ---------- склад: вся номенклатура ---------- */
+  function whFit() {
+    var w = $('whWrap'); if (!w) return;
+    var top = document.querySelector('.top'), th = top ? top.offsetHeight : 0;
+    document.documentElement.style.setProperty('--tophh', th + 'px');
+    if (top && window.ResizeObserver && !window.__whRO) { window.__whRO = new ResizeObserver(function () { var t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--tophh', t.offsetHeight + 'px'); }); window.__whRO.observe(top); }
+    var r1 = $('whTable').tHead && $('whTable').tHead.rows[0]; if (r1) w.style.setProperty('--wh1', r1.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', function () { if (D && !$('wh').hidden) whFit(); });
   function renderWhAll() {
     var A = D.stockAll, box = $('whBanner'), thead = $('whTable').tHead, body = $('whTable').tBodies[0];
     var W = A.warehouses || [], q = $('whQ').value.trim().toLowerCase(), onlyPos = $('whPos').checked, sort = $('whSort').value;
@@ -570,27 +592,28 @@ select.inp { appearance: auto; }
       if (sort === 'group') return String(a.c || 'я').localeCompare(String(b.c || 'я'), 'ru') || a.n.localeCompare(b.n, 'ru');
       return a.n.localeCompare(b.n, 'ru');
     });
-    box.appendChild(el('div', { cls: 'banner' }, [el('span', {}, ['Остатки из 1С на ', el('b', { text: A.date || '—' }), A.org ? ' · ' + A.org : '', ' · резерв в 1С не ведётся, поэтому «свободно» = остатку'])]));
+    box.appendChild(el('div', { cls: 'banner' }, [el('span', {}, ['Остатки из 1С на ', el('b', { text: A.date || '—' }), A.org ? ' · ' + A.org : '', ' · резерв в 1С не ведётся, поэтому «свободно» = остатку · в «Итого» складываются разные единицы, как в отчёте 1С'])]));
     $('whCount').textContent = 'Показано ' + rows.length + ' из ' + all;
     var sm = function (v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmt(v, 0) : smart(v); };
     var cell = function (v, bold) { return el('td', { cls: 'n', style: v < 0 ? 'color:#c0392b' : (v ? '' : 'opacity:.35') }, [bold ? el('b', { text: v ? sm(v) : '' }) : document.createTextNode(v ? sm(v) : '')]); };
     var h1 = el('tr'), h2 = el('tr');
-    h1.appendChild(el('th', { text: 'Номенклатура', rowspan: '2' })); h1.appendChild(el('th', { text: 'Код', rowspan: '2' }));
-    h1.appendChild(el('th', { text: 'Итого по складам', colspan: '2', style: 'text-align:center' }));
-    W.forEach(function (w) { h1.appendChild(el('th', { text: w, colspan: '2', style: 'text-align:center' })); });
+    h1.appendChild(el('th', { text: 'Номенклатура', rowspan: '2' }));
+    h1.appendChild(el('th', { text: 'Итого', title: 'Итого по складам', colspan: '2', style: 'text-align:center' }));
+    W.forEach(function (w) { h1.appendChild(el('th', { text: whShort(w), title: w, colspan: '2', style: 'text-align:center' })); });
     for (var k = 0; k <= W.length; k++) { h2.appendChild(el('th', { cls: 'n', text: 'Остаток' })); h2.appendChild(el('th', { cls: 'n', text: 'Свободно' })); }
     thead.appendChild(h1); thead.appendChild(h2);
-    var tr0 = el('tr', { style: 'font-weight:700;background:rgba(0,0,0,.04)' }, [el('td', { text: 'Итого (разные единицы складываются, как в отчёте 1С)', colspan: '2' })]);
+    var tr0 = el('tr', { style: 'font-weight:700' }, [el('td', { text: 'Итого' })]);
     [A.total.t].concat(W.map(function (w) { return A.total[w] || 0; })).forEach(function (v) { tr0.appendChild(cell(v, true)); tr0.appendChild(cell(v, true)); });
     body.appendChild(tr0);
-    if (!rows.length) { body.appendChild(el('tr', {}, [el('td', { text: 'Ничего не найдено', colspan: String(4 + W.length * 2) })])); return; }
+    if (!rows.length) { body.appendChild(el('tr', {}, [el('td', { text: 'Ничего не найдено', colspan: String(1 + (W.length + 1) * 2) })])); whFit(); return; }
     rows.forEach(function (r) {
       var tr = el('tr');
-      tr.appendChild(el('td', { text: r.n })); tr.appendChild(el('td', { text: r.c || '', style: 'opacity:.6;white-space:nowrap' }));
+      tr.appendChild(el('td', {}, [r.n, el('small', { text: r.c || '' })]));
       tr.appendChild(cell(r.t, true)); tr.appendChild(cell(r.t, false));
       W.forEach(function (w) { var v = (r.w && r.w[w]) || 0; tr.appendChild(cell(v, false)); tr.appendChild(cell(v, false)); });
       body.appendChild(tr);
     });
+    whFit();
   }
   function renderWh() {
     var box = $('whBanner'), thead = $('whTable').tHead, body = $('whTable').tBodies[0];
