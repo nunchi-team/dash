@@ -36,6 +36,7 @@ jobs:
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          STOCK_KEY: ${{ secrets.STOCK_KEY }}
         run: |
           if [ -n "$ADMIN_KEY" ] && [ -n "$SITE_PASSWORD" ]; then python3 tools/probe_1c.py && git rm -q robot/test/probe.flag; else echo 'секретов нет, разведка отложена'; fi
       - name: Сохранить результат

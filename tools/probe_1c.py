@@ -3,7 +3,7 @@
 Названия полей кладёт в robot/status/metadata.json (там нет данных).
 Примеры записей (с реальными данными!) кладёт ЗАШИФРОВАННО в robot/status/probe.enc (пароль сайта).
 Запускается из workflow, если в репозитории есть файл robot/test/probe.flag."""
-import base64, json, os, re, sys, urllib.request
+import base64, json, os, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_managers as B
 
@@ -15,6 +15,12 @@ try:
     samples = B.api_export('probe', pw)
     samples['print_sample'] = B.api_export('sample', pw)
     samples['sales_dec'] = B.api_export('sales&from=2026-12-01&to=2026-12-31', pw)
+    try:
+        _k = os.environ.get('STOCK_KEY', '').strip() or pw
+        with urllib.request.urlopen(urllib.request.Request(B.API + '?action=stock&fresh=1&key=' + urllib.parse.quote(_k), headers={'User-Agent': 'nunchi-robot'}), timeout=300) as _r:
+            samples['stock_report'] = json.loads(_r.read().decode('utf-8'))
+    except Exception as _e:
+        samples['stock_report'] = {'ОШИБКА': str(_e)[:200]}
     samples['docsum_dec'] = B.api_export('docsum&from=2026-12-01&to=2026-12-31', pw)
     samples['sales_dec_to25'] = B.api_export('sales&from=2026-12-01&to=2026-12-25', pw)
     samples['sales_nov'] = B.api_export('sales&from=2026-11-01&to=2026-11-30', pw)
