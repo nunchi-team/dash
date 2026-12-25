@@ -2,22 +2,22 @@
  "ok": true,
  "step": "готово",
  "target": "index.html",
- "orders_read": 8050,
+ "orders_read": 8051,
  "clients_in_1c": 1313,
  "contract_clients_excluded": 0,
  "last_week": {
   "week": "2026-12-21",
-  "week_end": "2026-12-24",
-  "orders": "51",
-  "points": "37",
-  "points_ly": "45",
-  "points_pw": "34",
+  "week_end": "2026-12-25",
+  "orders": "75",
+  "points": "47",
+  "points_ly": "61",
+  "points_pw": "42",
   "new": "2",
   "returned": "5",
   "lost": "3",
   "active": "180",
-  "active_ly": "185",
-  "at_risk": "41",
+  "active_ly": "190",
+  "at_risk": "40",
   "partial": "1"
  },
  "months": [
@@ -89,27 +89,27 @@
   },
   {
    "month": "12",
-   "pts26": "111",
-   "pts25": "115",
+   "pts26": "115",
+   "pts25": "120",
    "partial": "1"
   }
  ],
  "points_year": 401,
  "priorities": {
-  "Срочно": 59,
-  "Высокий": 130,
+  "Срочно": 58,
+  "Высокий": 128,
   "Средний": 34,
-  "Низкий": 67,
-  "Заказывает": 111
+  "Низкий": 66,
+  "Заказывает": 115
  },
  "lists": {
   "active": 180,
-  "risk": 41,
+  "risk": 40,
   "lost": 3,
   "came": 7
  },
  "cordial_items": 16,
- "cordial_lines": 8509,
+ "cordial_lines": 8514,
  "cordial_clients": 281,
  "cordial_names": [
   "Кордиал \"Ананас-Роза-Клубника\" 750 мл",
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "24.12.2026 21:11"
+ "at": "25.12.2026 04:00"
 }
