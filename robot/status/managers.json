@@ -6,19 +6,19 @@
  "clients_in_1c": 1314,
  "contract_clients_excluded": 0,
  "last_week": {
-  "week": "2026-12-21",
-  "week_end": "2026-12-27",
-  "orders": "75",
-  "points": "47",
-  "points_ly": "61",
-  "points_pw": "42",
-  "new": "2",
-  "returned": "5",
-  "lost": "4",
-  "active": "179",
-  "active_ly": "187",
-  "at_risk": "43",
-  "partial": "0"
+  "week": "2026-12-28",
+  "week_end": "2026-12-28",
+  "orders": "10",
+  "points": "9",
+  "points_ly": "18",
+  "points_pw": "8",
+  "new": "0",
+  "returned": "3",
+  "lost": "1",
+  "active": "182",
+  "active_ly": "188",
+  "at_risk": "50",
+  "partial": "1"
  },
  "months": [
   {
@@ -89,24 +89,24 @@
   },
   {
    "month": "12",
-   "pts26": "115",
+   "pts26": "120",
    "pts25": "128",
    "partial": "1"
   }
  ],
  "points_year": 401,
  "priorities": {
-  "Срочно": 58,
-  "Высокий": 128,
+  "Срочно": 57,
+  "Высокий": 125,
   "Средний": 34,
-  "Низкий": 66,
-  "Заказывает": 115
+  "Низкий": 65,
+  "Заказывает": 120
  },
  "lists": {
-  "active": 179,
-  "risk": 43,
-  "lost": 4,
-  "came": 7
+  "active": 182,
+  "risk": 50,
+  "lost": 1,
+  "came": 3
  },
  "cordial_items": 16,
  "cordial_lines": 8533,
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "27.12.2026 22:22"
+ "at": "28.12.2026 03:29"
 }
