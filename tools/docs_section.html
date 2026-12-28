@@ -1291,7 +1291,7 @@
   function shortName(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' '); }
   function msShow(on) { show('msales', false); }   // общий блок убран: суммы видны только в карточках менеджеров
   // ---- плашки продаж в карточках менеджеров (над списком «Кому звонить») ----
-  var SALES = null, MSOBS = null;
+  var SALES = null, MSOBS = null, SALES_ERR = '';
   function nkey(n) { var w = String(n || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).slice(0, 2); w.sort(); return w.join(' '); }
   var BOSS_KEYS = { 'аверин артем': 1, 'артем аверин': 1, 'сергей хаушабо': 1, 'боссы нунчи': 1 };
   function cardSales(card) {
@@ -1309,13 +1309,18 @@
     if (MSOBS) MSOBS.disconnect();
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i]; c.querySelectorAll('.ms-gs').forEach(function (o) { o.parentNode.removeChild(o); });
-      if (!SALES) continue;
+      if (!SALES && !SALES_ERR) continue;
       var nm = c.getAttribute('data-m') || '';
       if (!S.admin) { if (/боссы/i.test(nm)) continue; if (!S.rop && nkey(nm) !== nkey(S.name)) continue; }
+      if (!SALES) {   // суммы не пришли (сбой 1С): говорим об этом и даём кнопку, а не молчим
+        var gh0 = c.querySelector('.gh'); if (gh0) { var er = document.createElement('span'); er.className = 'ms-gs ms-err'; er.title = SALES_ERR;
+          er.innerHTML = '<small>суммы не загрузились</small><b class="ms-retry" role="button" tabindex="0" style="cursor:pointer;font-size:.8rem;text-decoration:underline">повторить</b>'; gh0.insertBefore(er, gh0.querySelector('.gc') || null); }
+        continue;
+      }
       var a = cardSales(c), gh = c.querySelector('.gh'); if (!a || !gh) continue;
       var d = document.createElement('span'); d.className = 'ms-gs';
       d.title = a.orders + ' ' + plural(a.orders, 'заказ', 'заказа', 'заказов') + ' · ' + a.points + ' ' + plural(a.points, 'точка', 'точки', 'точек');
-      d.innerHTML = '<b>' + rub(a.sum) + '</b><small>' + monthName(SALES.prev_month).split(' ')[0] + ' ' + rub(a.prev_sum) + '</small>';
+      d.innerHTML = '<b>' + rub(a.sum) + '</b><small>' + monthName(SALES.prev_month).split(' ')[0] + ' ' + rub(a.prev_sum) + '</small>' + (SALES.stale ? '<small title="1С не ответила, показаны последние полученные данные">на ' + esc(String(SALES.asof || '').slice(8, 10) + '.' + String(SALES.asof || '').slice(5, 7) + ' ' + String(SALES.asof || '').slice(11, 16)) + '</small>' : '');
       var gc = gh.querySelector('.gc'); gh.insertBefore(d, gc || null);
       if (S.admin && /боссы/i.test(nm)) {   // СТМ (С-Импортс, ВкусВилл) отдельной плашкой: видят только Аверин и Хаушабо
         var st = null; (SALES.managers || []).forEach(function (m) { if (/^СТМ/i.test(m.name)) st = m; });
@@ -1330,7 +1335,9 @@
     var root = document.querySelector('.mgr');
     if (root && window.MutationObserver) { if (!MSOBS) MSOBS = new MutationObserver(function () { clearTimeout(paintCards._t); paintCards._t = setTimeout(paintCards, 50); }); MSOBS.observe(root, { childList: true, subtree: true }); }
   }
-  function loadSales() {
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.ms-retry')) { loadSales(1); } });
+  function loadSales(attempt) {
+    attempt = attempt || 1; SALES_ERR = '';
     var tok = S.token; msShow(true); SALES = null; paintCards(); $('ms-body').innerHTML = '<div class="dc-muted">Загружаю…</div>'; $('ms-note').textContent = '';
     call('monthsales').then(function (r) {
       if (tok !== S.token) return;
@@ -1359,7 +1366,12 @@
       });
       $('ms-body').innerHTML = h;
       $('ms-note').textContent = 'Сумма УПД (накладных) с 1 по ' + Number(r.today.slice(8, 10)) + ' ' + ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][Number(r.today.slice(5, 7)) - 1] + '. Без корректировок и возвратов. Процент — сравнение с тем же периодом прошлого месяца. Данные обновляются каждые 10 минут.';
-    }).catch(function (e) { if (tok === S.token) $('ms-body').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>'; });
+    }).catch(function (e) {
+      if (tok !== S.token) return;
+      $('ms-body').innerHTML = '<div class="dc-err">' + esc(e.message) + '</div>';
+      if (attempt < 3) { setTimeout(function () { if (tok === S.token && !SALES) loadSales(attempt + 1); }, attempt * 4000); }   // сбой 1С обычно короткий: пробуем ещё
+      else { SALES_ERR = String(e.message || 'ошибка'); paintCards(); }
+    });
   }
 
   // ---------- список клиентов ----------
