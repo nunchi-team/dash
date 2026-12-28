@@ -1291,9 +1291,6 @@
   function shortName(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' '); }
   function msShow(on) { show('msales', false); }   // общий блок убран: суммы видны только в карточках менеджеров
   // ---- плашки продаж в карточках менеджеров (над списком «Кому звонить») ----
-  // ВРЕМЕННО (29.12.2026): суммы продаж у участников не показываем и даже не запрашиваем.
-  // Чтобы вернуть — поставить false и дождаться пересборки сайта.
-  var HIDE_SALES = true;
   var SALES = null, MSOBS = null;
   function nkey(n) { var w = String(n || '').toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).slice(0, 2); w.sort(); return w.join(' '); }
   var BOSS_KEYS = { 'аверин артем': 1, 'артем аверин': 1, 'сергей хаушабо': 1, 'боссы нунчи': 1 };
@@ -1334,7 +1331,6 @@
     if (root && window.MutationObserver) { if (!MSOBS) MSOBS = new MutationObserver(function () { clearTimeout(paintCards._t); paintCards._t = setTimeout(paintCards, 50); }); MSOBS.observe(root, { childList: true, subtree: true }); }
   }
   function loadSales() {
-    if (HIDE_SALES) { SALES = null; paintCards(); show('msales', false); return; }
     var tok = S.token; msShow(true); SALES = null; paintCards(); $('ms-body').innerHTML = '<div class="dc-muted">Загружаю…</div>'; $('ms-note').textContent = '';
     call('monthsales').then(function (r) {
       if (tok !== S.token) return;
