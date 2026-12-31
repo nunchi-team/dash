@@ -7,17 +7,17 @@
  "contract_clients_excluded": 0,
  "last_week": {
   "week": "2026-12-28",
-  "week_end": "2026-12-30",
+  "week_end": "2026-12-31",
   "orders": "62",
   "points": "48",
   "points_ly": "29",
-  "points_pw": "29",
+  "points_pw": "37",
   "new": "1",
   "returned": "8",
   "lost": "6",
   "active": "187",
-  "active_ly": "186",
-  "at_risk": "40",
+  "active_ly": "184",
+  "at_risk": "44",
   "partial": "1"
  },
  "months": [
@@ -91,7 +91,7 @@
    "month": "12",
    "pts26": "138",
    "pts25": "136",
-   "partial": "1"
+   "partial": "0"
   }
  ],
  "points_year": 402,
@@ -104,7 +104,7 @@
  },
  "lists": {
   "active": 187,
-  "risk": 40,
+  "risk": 44,
   "lost": 6,
   "came": 9
  },
@@ -129,5 +129,5 @@
   "Кордиал «Фейхоа-клубника-кокос» 750мл",
   "Кордиал «Цветы вишни – саган дайля – яблоко» 750мл"
  ],
- "at": "30.12.2026 23:59"
+ "at": "31.12.2026 04:34"
 }
