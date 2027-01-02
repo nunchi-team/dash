@@ -1,5 +1,5 @@
 {
- "checked": "02.01.2027 14:02",
+ "checked": "02.01.2027 20:29",
  "ok": true,
  "changed": true,
  "stock_import": {
@@ -10,11 +10,9 @@
   "tonics": 6,
   "cordials": 5
  },
- "stock": 0,
- "stock_all": 0,
- "stock_all_units": 0,
- "errors": [
-  "Склад: таблица не читается (мост: Exception: No item with the given ID could be found. Possibly because you ), 1С тоже (1С не ответила)"
- ],
- "updated": "02.01.2027 14:03"
+ "stock": 215,
+ "stock_all": 295,
+ "stock_all_units": 295,
+ "errors": [],
+ "updated": "02.01.2027 20:29"
 }
