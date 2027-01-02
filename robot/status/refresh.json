@@ -1,7 +1,7 @@
 {
- "checked": "02.01.2027 06:36",
+ "checked": "02.01.2027 14:02",
  "ok": true,
- "changed": false,
+ "changed": true,
  "stock_import": {
   "ok": false,
   "error": "мост: Exception: No item with the given ID could be found. Possibly because you have not edited this item or you do not have permission to access it."
@@ -10,8 +10,11 @@
   "tonics": 6,
   "cordials": 5
  },
- "stock": 215,
- "stock_all": 295,
- "stock_all_units": 295,
- "errors": []
+ "stock": 0,
+ "stock_all": 0,
+ "stock_all_units": 0,
+ "errors": [
+  "Склад: таблица не читается (мост: Exception: No item with the given ID could be found. Possibly because you ), 1С тоже (1С не ответила)"
+ ],
+ "updated": "02.01.2027 14:03"
 }
